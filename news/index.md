@@ -2,6 +2,8 @@
 
 ## ggtaichi 0.3.0
 
+CRAN release: 2026-09-30
+
 This release closes the structural gap in the design and brings the
 package up to date with ggplot2 4.x. A taichi grid is a *superposition*
 comparison: it shows two sources in one position, which is what makes
