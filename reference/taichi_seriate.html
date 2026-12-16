@@ -148,7 +148,10 @@ scattered cells.</p>
 <dd><p>The default. Average-linkage hierarchical clustering of the
 rows, with the leaves put in the order that makes neighbouring rows as
 alike as the tree allows (optimal leaf ordering, Bar-Joseph, Gifford &amp;
-Jaakkola 2001). Best at blocks: groups of rows that behave alike.</p></dd>
+Jaakkola 2001). Best at blocks: groups of rows that behave alike. Of
+an order and its reverse, which are equally good, the one nearer the
+current order is used, and if no order the tree allows beats the
+current one, the rows stay as they are.</p></dd>
 
 <dt><code>"pca"</code></dt>
 <dd><p>Rows ordered by their score on the first principal
@@ -217,8 +220,8 @@ exposes is not noise.</p></div>
 <span class="r-in"><span>                           yin <span class="op">=</span> <span class="va">matcha</span>, yang <span class="op">=</span> <span class="va">espresso</span><span class="op">)</span></span></span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> Reordered `neighbourhood` by optimal leaf ordering on both sources: neighbour stress 364 -&gt; 83.8 (77% lower).</span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/levels.html" class="external-link">levels</a></span><span class="op">(</span><span class="va">seriated</span><span class="op">$</span><span class="va">neighbourhood</span><span class="op">)</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [1] "Harborfront"     "Station Quarter" "Market Square"   "Old Town"       </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [5] "Uptown"          "Riverside"       "Garden District" "University"     </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1] "University"      "Garden District" "Riverside"       "Uptown"         </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [5] "Old Town"        "Market Square"   "Station Quarter" "Harborfront"    </span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggplot.html" class="external-link">ggplot</a></span><span class="op">(</span><span class="va">seriated</span>, <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes</a></span><span class="op">(</span><span class="va">week</span>, <span class="va">neighbourhood</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span></span>
 <span class="r-in"><span>  <span class="fu"><a href="geom_taichi.html">geom_taichi</a></span><span class="op">(</span>yin <span class="op">=</span> <span class="va">matcha</span>, yang <span class="op">=</span> <span class="va">espresso</span>, shared_legend <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span> <span class="op">+</span></span></span>

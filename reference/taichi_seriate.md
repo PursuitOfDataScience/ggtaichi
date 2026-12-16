@@ -93,7 +93,10 @@ as a block rather than as scattered cells.
   The default. Average-linkage hierarchical clustering of the rows, with
   the leaves put in the order that makes neighbouring rows as alike as
   the tree allows (optimal leaf ordering, Bar-Joseph, Gifford & Jaakkola
-  2001). Best at blocks: groups of rows that behave alike.
+  2001). Best at blocks: groups of rows that behave alike. Of an order
+  and its reverse, which are equally good, the one nearer the current
+  order is used, and if no order the tree allows beats the current one,
+  the rows stay as they are.
 
 - `"pca"`:
 
@@ -165,8 +168,8 @@ seriated <- taichi_seriate(cafes_tg, x = week, y = neighbourhood,
                            yin = matcha, yang = espresso)
 #> Reordered `neighbourhood` by optimal leaf ordering on both sources: neighbour stress 364 -> 83.8 (77% lower).
 levels(seriated$neighbourhood)
-#> [1] "Harborfront"     "Station Quarter" "Market Square"   "Old Town"       
-#> [5] "Uptown"          "Riverside"       "Garden District" "University"     
+#> [1] "University"      "Garden District" "Riverside"       "Uptown"         
+#> [5] "Old Town"        "Market Square"   "Station Quarter" "Harborfront"    
 
 ggplot(seriated, aes(week, neighbourhood)) +
   geom_taichi(yin = matcha, yang = espresso, shared_legend = TRUE) +

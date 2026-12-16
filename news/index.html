@@ -52,7 +52,7 @@
 <div class="section level3">
 <h3 id="order-it-so-the-structure-shows-0-4-0">Order it so the structure shows<a class="anchor" aria-label="anchor" href="#order-it-so-the-structure-shows-0-4-0"></a></h3>
 <ul><li>
-<strong><code><a href="../reference/taichi_seriate.html">taichi_seriate()</a></code></strong> reorders the levels of a categorical axis so that rows (or columns) that behave alike sit next to each other. The default is average-linkage clustering with optimal leaf ordering (Bar-Joseph, Gifford and Jaakkola 2001), implemented in base R, so there is no new dependency; <code>method = "pca"</code> and <code>"mean"</code> suit gradients and simple sorting. <code>on =</code> chooses the field: both sources, one of them, or the difference, which puts the rows that disagree in the same way side by side. It reports how much the new order reduced the neighbour stress, so a reordering that changes little says so.</li>
+<strong><code><a href="../reference/taichi_seriate.html">taichi_seriate()</a></code></strong> reorders the levels of a categorical axis so that rows (or columns) that behave alike sit next to each other. The default is average-linkage clustering with optimal leaf ordering (Bar-Joseph, Gifford and Jaakkola 2001), implemented in base R, so there is no new dependency; <code>method = "pca"</code> and <code>"mean"</code> suit gradients and simple sorting. <code>on =</code> chooses the field: both sources, one of them, or the difference, which puts the rows that disagree in the same way side by side. It reports how much the new order reduced the neighbour stress, so a reordering that changes little says so, and when no order beats the current one the rows stay put.</li>
 <li>
 <strong>A time axis is never reordered.</strong> A numeric, date or date-time axis, or an ordered factor, is refused when asked for and skipped otherwise, because a week axis in “similarity order” is no longer a time series.</li>
 </ul></div>
@@ -76,7 +76,7 @@
 <ul><li>
 <code><a href="../reference/geom_taichi.html">geom_taichi()</a></code> layers now record what they were asked to draw (the source columns, legend titles, palette and channels), which is how <code><a href="../reference/taichi_describe.html">taichi_describe()</a></code> and <code><a href="../reference/taichi_check.html">taichi_check()</a></code> read a plot even after ggnewscale has renamed its layers. Plots built from <code><a href="../reference/geom_yin_fish.html">geom_yin_fish()</a></code> / <code><a href="../reference/geom_yin_fish.html">geom_yang_fish()</a></code> are read from their mappings instead.</li>
 <li>Every figure in <code><a href="../articles/animations.html">vignette("animations")</a></code> now carries alt text, and the README is shorter, with the new tools in one table.</li>
-<li>Checked against ggplot2 4.0.5 and S7 1.0.1, the current releases, as well as ggplot2 3.5.2 and the declared floor, 3.4.0. Every visual reference is unchanged across them.</li>
+<li>Checked against ggplot2 4.0.5 and S7 1.0.1, the current releases, which draw every visual reference unchanged, and against ggplot2 3.5.2 and 3.4.4, the oldest series the package supports.</li>
 </ul></div>
 </div>
     <div class="section level2">
