@@ -805,8 +805,8 @@ geom_taichi <- function(
     shared_limits = shared_limits, shared_legend = shared_legend,
     eyes = eyes,
     angle = if (rlang::quo_is_null(angle_quo)) NULL else angle_quo,
-    yin_eye_size = if (is_constant_quo(yin_eye_size_quo)) NULL else yin_eye_size_quo,
-    yang_eye_size = if (is_constant_quo(yang_eye_size_quo)) NULL else yang_eye_size_quo,
+    yin_eye_size = if (!is_constant_quo(yin_eye_size_quo)) yin_eye_size_quo,
+    yang_eye_size = if (!is_constant_quo(yang_eye_size_quo)) yang_eye_size_quo,
     explicit = explicit, explicit_channel = explicit_channel,
     na_style = na_style, interactive = interactive
   )

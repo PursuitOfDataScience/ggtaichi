@@ -128,6 +128,31 @@ test_that("two levels or fewer leave the order as it is", {
                   a = 1:6, b = 6:1)
   s <- taichi_seriate(d, x, y, a, b, quiet = TRUE)
   expect_equal(levels(s$y), c("p", "q"))
+  # ... apart from a level with no data, which goes last as always
+  d$y <- factor(d$y, levels = c("p", "empty", "q"))
+  s <- taichi_seriate(d, x, y, a, b, quiet = TRUE)
+  expect_equal(levels(s$y), c("p", "q", "empty"))
+})
+
+test_that("an order no better than the current one is kept", {
+  # every order of an all-equal field ties, so nothing should move
+  d <- data.frame(x = rep(1:4, 4), y = rep(c("d", "b", "a", "c"), each = 4),
+                  a = 1, b = 1)
+  d$y <- factor(d$y, levels = c("d", "b", "a", "c"))
+  expect_message(s <- taichi_seriate(d, x, y, a, b), "Kept the order of `y`")
+  expect_equal(levels(s$y), c("d", "b", "a", "c"))
+})
+
+test_that("of an order and its reverse, the one nearer the current is used", {
+  set.seed(7)
+  for (trial in 1:10) {
+    d <- expand.grid(x = 1:6, y = paste0("r", 1:7), stringsAsFactors = FALSE)
+    d$a <- rnorm(nrow(d))
+    d$b <- rnorm(nrow(d))
+    s <- taichi_seriate(d, x, y, a, b, quiet = TRUE)
+    pos <- match(levels(s$y), paste0("r", 1:7))
+    expect_gte(cor(pos, 1:7), 0)
+  }
 })
 
 test_that("bad input is refused with a clear message", {

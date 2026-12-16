@@ -26,7 +26,10 @@
 #'   \item{`"olo"`}{The default. Average-linkage hierarchical clustering of the
 #'     rows, with the leaves put in the order that makes neighbouring rows as
 #'     alike as the tree allows (optimal leaf ordering, Bar-Joseph, Gifford &
-#'     Jaakkola 2001). Best at blocks: groups of rows that behave alike.}
+#'     Jaakkola 2001). Best at blocks: groups of rows that behave alike. Of
+#'     an order and its reverse, which are equally good, the one nearer the
+#'     current order is used, and if no order the tree allows beats the
+#'     current one, the rows stay as they are.}
 #'   \item{`"pca"`}{Rows ordered by their score on the first principal
 #'     component. Best at gradients, where rows change smoothly from one kind
 #'     to another.}
@@ -136,6 +139,7 @@ taichi_seriate <- function(data, x, y, yin, yang,
   axes <- seriation_axes(axis, cols)
   out <- data
   report <- list()
+  moved <- logical()
   for (ax in axes) {
     other <- if (ax == "y") "x" else "y"
     col_name <- cols$names[[ax]]
@@ -146,6 +150,7 @@ taichi_seriate <- function(data, x, y, yin, yang,
       ))
     }
     res <- seriate_axis(cols[[ax]], cols[[other]], field, method)
+    moved <- c(moved, !identical(res$levels, axis_levels(cols[[ax]])))
     out[[col_name]] <- factor(as.character(cols[[ax]]), levels = res$levels)
     report[[length(report) + 1]] <- data.frame(
       axis = ax, column = col_name, method = method, on = on,
@@ -157,7 +162,7 @@ taichi_seriate <- function(data, x, y, yin, yang,
   attr(out, "taichi_seriation") <- report
 
   if (!quiet) {
-    rlang::inform(seriation_message(report, cols))
+    rlang::inform(seriation_message(report, cols, moved))
   }
   out
 }
@@ -313,20 +318,29 @@ seriate_axis <- function(axis, other, field, method) {
   lv <- rownames(prof)
   used <- prof[has_data, , drop = FALSE]
   n <- nrow(used)
-  if (n <= 2) {
-    d <- profile_distances(used)
-    s <- neighbour_stress(d, seq_len(n))
-    return(list(levels = lv, before = s, after = s))
-  }
   d <- profile_distances(used)
+  before <- neighbour_stress(d, seq_len(n))
+  if (n <= 2) {
+    return(list(levels = c(rownames(used), lv[!has_data]),
+                before = before, after = before))
+  }
   ord <- switch(method,
     olo = olo_order(d),
     pca = pca_order(used),
     mean = order(rowMeans(used, na.rm = TRUE), seq_len(n))
   )
+  if (method == "olo") {
+    # Neighbour stress is all the optimal order is chosen for, and it cannot
+    # tell an order from its reverse, so take the orientation nearer the
+    # current one. And an order no better than the current one is no reason
+    # to move the rows at all (an all-equal field, say, where every order
+    # ties).
+    if (stats::cor(ord, seq_len(n)) < 0) ord <- rev(ord)
+    if (neighbour_stress(d, ord) >= before * (1 - 1e-9)) ord <- seq_len(n)
+  }
   list(
     levels = c(rownames(used)[ord], lv[!has_data]),
-    before = neighbour_stress(d, seq_len(n)),
+    before = before,
     after = neighbour_stress(d, ord)
   )
 }
@@ -443,7 +457,8 @@ min_plus <- function(a, b) {
   out
 }
 
-seriation_message <- function(report, cols) {
+seriation_message <- function(report, cols,
+                              moved = rep(TRUE, nrow(report))) {
   method_text <- c(olo = "optimal leaf ordering",
                    pca = "first principal component",
                    mean = "average value")
@@ -452,6 +467,19 @@ seriation_message <- function(report, cols) {
                yang = paste0("`", cols$labels$yang, "`"))
   lines <- vapply(seq_len(nrow(report)), function(i) {
     r <- report[i, ]
+    if (!moved[i]) {
+      return(paste0(
+        "Kept the order of `", r$column, "`: ",
+        if (r$method == "olo") {
+          paste0("no order by optimal leaf ordering on ", on_text[[r$on]],
+                 " lowers its neighbour stress (", format_number(r$before),
+                 ").")
+        } else {
+          paste0("it already follows the ", method_text[[r$method]], " on ",
+                 on_text[[r$on]], ".")
+        }
+      ))
+    }
     change <- if (r$before <= 0) {
       "no change"
     } else {

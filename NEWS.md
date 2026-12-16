@@ -54,7 +54,7 @@ argument is removed or renamed.
   chooses the field: both sources, one of them, or the difference, which puts
   the rows that disagree in the same way side by side. It reports how much the
   new order reduced the neighbour stress, so a reordering that changes little
-  says so.
+  says so, and when no order beats the current one the rows stay put.
 - **A time axis is never reordered.** A numeric, date or date-time axis, or an
   ordered factor, is refused when asked for and skipped otherwise, because a
   week axis in "similarity order" is no longer a time series.
@@ -100,9 +100,9 @@ argument is removed or renamed.
   `geom_yang_fish()` are read from their mappings instead.
 - Every figure in `vignette("animations")` now carries alt text, and the
   README is shorter, with the new tools in one table.
-- Checked against ggplot2 4.0.5 and S7 1.0.1, the current releases, as well
-  as ggplot2 3.5.2 and the declared floor, 3.4.0. Every visual reference is
-  unchanged across them.
+- Checked against ggplot2 4.0.5 and S7 1.0.1, the current releases, which
+  draw every visual reference unchanged, and against ggplot2 3.5.2 and 3.4.4,
+  the oldest series the package supports.
 
 # ggtaichi 0.3.0
 

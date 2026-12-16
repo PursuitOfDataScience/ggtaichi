@@ -196,8 +196,10 @@ build_lineup <- function(data, x, y, yin, yang, n, null, seriate, real,
     distinct <- derangements(k)
     if (distinct < n - as.integer(real)) {
       rlang::warn(paste0(
-        "With ", k, " rows there are only ", distinct, " distinct ways to ",
-        "re-pair them, so some of the null panels are identical. ",
+        "With ", k, " rows there ",
+        if (distinct == 1) "is only 1 distinct way" else
+          paste("are only", distinct, "distinct ways"),
+        " to re-pair them, so some of the null panels are identical. ",
         "Consider `null = \"cells\"`, or fewer panels."
       ))
     }

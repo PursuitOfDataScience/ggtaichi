@@ -103,10 +103,18 @@ taichi_check <- function(plot, width = NULL, height = NULL) {
     add("What the grid cannot show", f$status, f$message, f$fix)
   }
 
+  findings <- if (length(findings) == 0) {
+    data.frame(group = character(), status = character(),
+               message = character(), fix = character(),
+               stringsAsFactors = FALSE)
+  } else {
+    do.call(rbind, findings)
+  }
   out <- list(
-    findings = do.call(rbind, findings),
+    findings = findings,
     n = info$n,
-    labels = info$labels
+    labels = info$labels,
+    fish = c(if (info$has_yin) "yin", if (info$has_yang) "yang")
   )
   class(out) <- c("taichi_check", "list")
   out
@@ -115,8 +123,11 @@ taichi_check <- function(plot, width = NULL, height = NULL) {
 #' @export
 print.taichi_check <- function(x, ...) {
   lab <- x$labels
+  fish <- x$fish %||% c("yin", "yang")
+  shows <- paste0(vapply(fish, function(f) lab[[f]], character(1)), " (",
+                  fish, ")", collapse = " and ")
   cat("<ggtaichi check> ", x$n, if (x$n == 1) " glyph: " else " glyphs: ",
-      lab$yin, " (yin) and ", lab$yang, " (yang)\n", sep = "")
+      shows, "\n", sep = "")
   marks <- c(problem = "x", caution = "!", note = "i", ok = "v")
   width <- max(40, getOption("width", 80) - 6)
   f <- x$findings
@@ -163,11 +174,14 @@ finding <- function(status, message, fix = NA_character_) {
   list(list(status = status, message = message, fix = fix))
 }
 
-# A call to suggest, written with the plot's own column names.
-lineup_call <- function(info) {
-  lab <- info$labels
-  paste0("taichi_lineup(data, x = ", lab$x, ", y = ", lab$y, ", yin = ",
-         lab$yin, ", yang = ", lab$yang, ")")
+# A call to suggest, written with the plot's own column names (not the
+# legend titles, which need not be names at all). NULL when the plot does
+# not show both sources, since a line-up compares the two.
+grid_call <- function(info, fun) {
+  if (is.null(info$yin) || is.null(info$yang)) return(NULL)
+  col <- info$columns
+  paste0(fun, "(data, x = ", col$x, ", y = ", col$y, ", yin = ", col$yin,
+         ", yang = ", col$yang, ")")
 }
 
 
@@ -231,9 +245,11 @@ check_missing <- function(info) {
     ), paste("geom_taichi(..., na_style = \"omit\") leaves it out, so a",
              "half-glyph means one source is missing"))
   } else {
-    finding("note", paste0(text, " They are drawn ",
-                           if (info$na_style == "omit") "left out." else
-                             "hollow."))
+    finding("note", paste0(text, if (info$na_style == "omit") {
+      " Their fish are left out."
+    } else {
+      " Their fish are drawn as outlines."
+    }))
   }
   # Is one source missing where the other is unusually high or low?
   informative <- function(miss, other, miss_lab, other_lab) {
@@ -294,7 +310,7 @@ check_categories <- function(info) {
   for (fish in c("yin", "yang")) {
     v <- info[[fish]]
     if (is.null(v) || !is_discrete_values(v)) next
-    lab <- info$labels[[fish]]
+    lab <- info$columns[[fish]]
     k <- length(unique(v[!is.na(v)]))
     auto_ramp <- !is.null(meta) &&
       !isTRUE(meta[[paste0("custom_", fish, "_scale")]]) &&
@@ -378,14 +394,12 @@ check_order <- function(info) {
     if (is.null(res) || res$before <= 0) next
     gain <- 1 - res$after / res$before
     if (gain < 0.25) next
-    lab <- info$labels
     out <- c(out, finding("note", paste0(
-      "Reordering `", lab[[ax]], "` would make neighbouring ",
+      "Reordering `", info$columns[[ax]], "` would make neighbouring ",
       if (ax == "y") "rows" else "columns", " ", round(100 * gain),
       "% less different (neighbour stress), putting levels that behave ",
       "alike side by side."
-    ), paste0("taichi_seriate(data, x = ", lab$x, ", y = ", lab$y,
-              ", yin = ", lab$yin, ", yang = ", lab$yang, ")")))
+    ), grid_call(info, "taichi_seriate")))
   }
   out
 }
@@ -399,11 +413,14 @@ check_inference <- function(info) {
   n <- info$n
   out <- list()
   if (n >= 50) {
+    lineup <- grid_call(info, "taichi_lineup")
     out <- c(out, finding("note", paste0(
       "With ", n, " glyphs the grid is read as a texture, and the eye finds ",
       "blocks and bands in noise as readily as in data."
-    ), paste0(lineup_call(info), " hides the real grid among null ones; ",
-              "if you cannot pick it out, the pattern may be noise")))
+    ), if (is.null(lineup)) NA_character_ else {
+      paste0(lineup, " hides the real grid among null ones; if you cannot ",
+             "pick it out, the pattern may be noise")
+    }))
   }
   if (n >= 20 && is.numeric(info$yin) && is.numeric(info$yang)) {
     out <- c(out, finding("note", paste0(
@@ -422,7 +439,7 @@ check_inference <- function(info) {
 
 check_cannot_show <- function(info) {
   out <- list()
-  lab <- info$labels
+  lab <- info$columns
   for (ax in c("x", "y")) {
     v <- info[[ax]]
     if (is.null(v) || !looks_like_time(v)) next

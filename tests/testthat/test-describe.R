@@ -76,9 +76,41 @@ test_that("the extra channels are described", {
                                           explicit_channel = "border"), 1),
                "Outline width shows", fixed = TRUE)
   expect_match(taichi_describe(cafes_plot(angle = week), 1),
-               "rotated by week", fixed = TRUE)
+               "turned counter-clockwise by week degrees", fixed = TRUE)
+  expect_match(taichi_describe(cafes_plot(angle = 45), 1),
+               "Every glyph is turned 45 degrees counter-clockwise.",
+               fixed = TRUE)
   expect_match(taichi_describe(cafes_plot(eyes = TRUE, yin_eye_size = week), 1),
                "The yin eye's size shows week", fixed = TRUE)
+})
+
+test_that("legend titles name the sources, plotmath and empty ones too", {
+  p <- cafes_plot(yin_name = "Matcha sales", yang_name = "Espresso sales")
+  expect_match(taichi_describe(p, 1), "shows Matcha sales", fixed = TRUE)
+  # a plotmath title is a call, which paste() would split into its parts
+  p <- cafes_plot(yin_name = bquote(mu * g), yang_name = expression(beta))
+  text <- taichi_describe(p)
+  expect_length(text, 1)
+  expect_match(text, "shows mu * g and", fixed = TRUE)
+  expect_match(taichi_describe(cafes_plot(yin_name = ""), 1),
+               "shows matcha and", fixed = TRUE)
+})
+
+test_that("ties are named as ties, and a zero gap is not the widest", {
+  d <- data.frame(x = 1:3, y = "a", u = c(1, 2, 3), v = c(1, 2, 3))
+  text <- taichi_describe(ggplot(d, aes(x, y)) + geom_taichi(yin = u, yang = v),
+                          2)
+  expect_match(text, "The two are equal in all 3 cells.", fixed = TRUE)
+  expect_false(grepl("widest", text))
+  d$v <- c(0, 0, 3)
+  text <- taichi_describe(ggplot(d, aes(x, y)) + geom_taichi(yin = u, yang = v),
+                          2)
+  expect_match(text, "In 2 of 3 cells u is higher, and in none v; 1 is a tie.",
+               fixed = TRUE)
+  d$v <- c(0, 0, 0)
+  text <- taichi_describe(ggplot(d, aes(x, y)) + geom_taichi(yin = u, yang = v),
+                          2)
+  expect_match(text, "In all 3 cells u is higher.", fixed = TRUE)
 })
 
 test_that("missing values are counted and their drawing named", {
@@ -87,7 +119,8 @@ test_that("missing values are counted and their drawing named", {
   p <- ggplot(d, aes(week, neighbourhood)) +
     geom_taichi(yin = matcha, yang = espresso, na_style = "omit")
   expect_match(taichi_describe(p, 2),
-               "espresso is missing in 3 cells; the missing fish are left out",
+               paste("Values are missing for espresso in 3 cells;",
+                     "their fish are left out"),
                fixed = TRUE)
 })
 

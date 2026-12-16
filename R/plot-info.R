@@ -78,6 +78,16 @@ taichi_plot_info <- function(plot, call = rlang::caller_env()) {
     interaction(facet, drop = TRUE, lex.order = TRUE)
   }
 
+  # Two names for every column: `columns` is the expression as written in
+  # the plot, for the code a fix suggests; `labels` is what the reader sees,
+  # the legend title when one was given (yin_name = "Matcha sales").
+  columns <- list(
+    x = label_of(x_quo, "x"),
+    y = label_of(y_quo, "y"),
+    yin = label_of(yin_quo, "yin"),
+    yang = label_of(yang_quo, "yang")
+  )
+
   list(
     plot = plot,
     meta = meta,
@@ -89,11 +99,12 @@ taichi_plot_info <- function(plot, call = rlang::caller_env()) {
     has_yin = !is.null(yin_layer),
     has_yang = !is.null(yang_layer),
     labels = list(
-      x = label_of(x_quo, "x"),
-      y = label_of(y_quo, "y"),
-      yin = meta$yin_label %||% label_of(yin_quo, "yin"),
-      yang = meta$yang_label %||% label_of(yang_quo, "yang")
+      x = columns$x,
+      y = columns$y,
+      yin = display_label(meta$yin_label, columns$yin),
+      yang = display_label(meta$yang_label, columns$yang)
     ),
+    columns = columns,
     facet = facet,
     panel = panel,
     na_style = meta$na_style %||%
@@ -101,6 +112,15 @@ taichi_plot_info <- function(plot, call = rlang::caller_env()) {
     eyes = isTRUE(meta$eyes %||% ref$geom_params$eyes),
     layers = list(yin = yin_layer, yang = yang_layer)
   )
+}
+
+# A legend title as one line of plain text for a sentence. A plotmath title
+# (yin_name = bquote(mu * g)) is deparsed, since paste() would split a call
+# into its parts, and an empty one falls back to the column's name.
+display_label <- function(label, fallback) {
+  if (is.null(label)) return(fallback)
+  text <- gsub("\\s+", " ", trimws(label_text(label)))
+  if (length(text) != 1 || is.na(text) || !nzchar(text)) fallback else text
 }
 
 # The data a layer draws: its own, a function of the plot's, or the plot's.

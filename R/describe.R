@@ -299,8 +299,13 @@ describe_channels <- function(info) {
     ))
   }
   if (!is.null(meta$angle)) {
-    out <- c(out, paste0("Each glyph is rotated by ",
-                         rlang::as_label(meta$angle), "."))
+    out <- c(out, if (is_constant_quo(meta$angle)) {
+      paste0("Every glyph is turned ", rlang::as_label(meta$angle),
+             " degrees counter-clockwise.")
+    } else {
+      paste0("Each glyph is turned counter-clockwise by ",
+             rlang::as_label(meta$angle), " degrees.")
+    })
   }
   if (isTRUE(info$eyes)) {
     eye_bits <- c(
@@ -352,14 +357,24 @@ describe_statistics <- function(info) {
                  format_number(info[[hi]][i]), " against ",
                  format_number(info[[lo]][i]))
         }
-      } else if (k_yang >= k_yin) {
-        paste0("In ", k_yang, " of ", n_ok, " cells ", lab$yang,
-               " is higher, and in ", k_yin, " ", lab$yin)
+      } else if (k_yin + k_yang == 0) {
+        paste0("The two are equal in ", if (n_ok == 2) "both" else
+               paste("all", n_ok), " cells")
       } else {
-        paste0("In ", k_yin, " of ", n_ok, " cells ", lab$yin,
-               " is higher, and in ", k_yang, " ", lab$yang)
+        hi <- if (k_yang >= k_yin) "yang" else "yin"
+        lo <- if (hi == "yang") "yin" else "yang"
+        k_hi <- max(k_yin, k_yang)
+        k_lo <- min(k_yin, k_yang)
+        if (k_hi == n_ok) {
+          paste0("In ", if (n_ok == 2) "both" else paste("all", n_ok),
+                 " cells ", lab[[hi]], " is higher")
+        } else {
+          paste0("In ", k_hi, " of ", n_ok, " cells ", lab[[hi]],
+                 " is higher, and in ", if (k_lo == 0) "none" else k_lo,
+                 " ", lab[[lo]])
+        }
       }
-      if (ties > 0 && n_ok > 1) {
+      if (ties > 0 && n_ok > 1 && k_yin + k_yang > 0) {
         lead <- paste0(lead, "; ", ties, if (ties == 1) " is a tie" else
                        " are ties")
       }
@@ -379,7 +394,7 @@ describe_statistics <- function(info) {
 
     out <- c(out, describe_row_gaps(info, d))
 
-    if (n_ok > 1) {
+    if (n_ok > 1 && any(d[ok] != 0)) {
       i <- which(ok)[which.max(abs(d[ok]))]
       out <- c(out, paste0(
         "The widest single gap is at ", cell_name(info, i), " (", lab$yin,
@@ -499,18 +514,21 @@ describe_missing <- function(info) {
   miss_yin <- sum(is.na(yin))
   miss_yang <- sum(is.na(yang))
   if (miss_yin + miss_yang == 0) return(character())
+  # The sentence opens with a word of its own, since a column name such as
+  # "matcha" cannot be capitalised without misquoting it.
   bits <- c(
-    if (miss_yin > 0) paste0(lab$yin, " is missing in ", miss_yin,
+    if (miss_yin > 0) paste0(lab$yin, " in ", miss_yin,
                              if (miss_yin == 1) " cell" else " cells"),
-    if (miss_yang > 0) paste0(lab$yang, " is missing in ", miss_yang,
+    if (miss_yang > 0) paste0(lab$yang, " in ", miss_yang,
                               if (miss_yang == 1) " cell" else " cells")
   )
   how <- switch(info$na_style,
-    omit = "; the missing fish are left out",
-    hollow = "; the missing fish are drawn as outlines",
-    "; the missing fish are drawn in a neutral colour"
+    omit = "; their fish are left out",
+    hollow = "; their fish are drawn as outlines",
+    "; their fish are drawn in a neutral colour"
   )
-  paste0(paste(bits, collapse = " and "), how, ".")
+  paste0("Values are missing for ", paste(bits, collapse = " and "), how,
+         ".")
 }
 
 

@@ -42,7 +42,7 @@ test_that("missing values ask for na_style, and say when it is already set", {
   expect_match(f$fix[grepl("but no espresso", f$message)], "na_style",
                fixed = TRUE)
   f <- findings_of(cafes_plot(d, na_style = "omit"))
-  expect_true(has_finding(f, "note", "They are drawn left out"))
+  expect_true(has_finding(f, "note", "Their fish are left out"))
 })
 
 test_that("a source missing where the other is high is flagged", {
@@ -145,6 +145,30 @@ test_that("plain fish layers can be checked too", {
   chk <- taichi_check(p)
   expect_equal(chk$labels$yin, "matcha")
   expect_equal(chk$labels$yang, "espresso")
+})
+
+test_that("suggested calls use the column names, not the legend titles", {
+  f <- findings_of(cafes_plot(yin_name = "Matcha sales",
+                              yang_name = "Espresso sales"))
+  fixes <- f$fix[!is.na(f$fix)]
+  expect_false(any(grepl("sales", fixes, fixed = TRUE)))
+  expect_true(any(grepl(
+    "taichi_lineup(data, x = week, y = neighbourhood, yin = matcha, yang = espresso)",
+    fixes, fixed = TRUE
+  )))
+  seriate <- fixes[startsWith(fixes, "taichi_seriate(")]
+  expect_length(seriate, 1)
+  expect_silent(parse(text = seriate))
+})
+
+test_that("a plot of one fish is checked as one", {
+  p <- ggplot(cafes_tg, aes(week, neighbourhood, fill = matcha)) +
+    geom_yin_fish()
+  expect_output(print(taichi_check(p)), "96 glyphs: matcha (yin)\n",
+                fixed = TRUE)
+  # no line-up to suggest with only one source
+  f <- findings_of(p)
+  expect_true(is.na(f$fix[grepl("texture", f$message, fixed = TRUE)]))
 })
 
 test_that("the report prints grouped, with marks and fixes", {

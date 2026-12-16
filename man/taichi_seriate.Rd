@@ -76,7 +76,10 @@ scattered cells.
 \item{\code{"olo"}}{The default. Average-linkage hierarchical clustering of the
 rows, with the leaves put in the order that makes neighbouring rows as
 alike as the tree allows (optimal leaf ordering, Bar-Joseph, Gifford &
-Jaakkola 2001). Best at blocks: groups of rows that behave alike.}
+Jaakkola 2001). Best at blocks: groups of rows that behave alike. Of
+an order and its reverse, which are equally good, the one nearer the
+current order is used, and if no order the tree allows beats the
+current one, the rows stay as they are.}
 \item{\code{"pca"}}{Rows ordered by their score on the first principal
 component. Best at gradients, where rows change smoothly from one kind
 to another.}
