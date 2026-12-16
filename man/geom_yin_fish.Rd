@@ -18,6 +18,7 @@ geom_yin_fish(
   show.legend = NA,
   inherit.aes = TRUE,
   key_glyph = NULL,
+  na_style = c("na_value", "omit", "hollow"),
   ...
 )
 
@@ -34,6 +35,7 @@ geom_yang_fish(
   show.legend = NA,
   inherit.aes = TRUE,
   key_glyph = NULL,
+  na_style = c("na_value", "omit", "hollow"),
   ...
 )
 }
@@ -56,6 +58,11 @@ missing \code{fill} is drawn in the scale's \code{na.value} instead.}
 
 \item{key_glyph}{Legend key glyph; defaults to this fish's half of a
 taichi symbol (see \code{\link[=draw_key_taichi]{draw_key_taichi()}}). Passed to \code{\link[ggplot2:layer]{ggplot2::layer()}}.}
+
+\item{na_style}{How to draw a fish whose \code{fill} value is missing:
+\code{"na_value"} (the default) paints it in the scale's \code{na.value},
+\code{"omit"} leaves it (and its eye) out, and \code{"hollow"} draws its outline
+only. See the Missing values section of \code{\link[=geom_taichi]{geom_taichi()}}.}
 
 \item{...}{Other arguments passed to \code{\link[ggplot2:layer]{ggplot2::layer()}}: either aesthetics
 used as constant parameters (e.g. \code{eye_size = 0.2}) or geom parameters.}

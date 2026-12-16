@@ -25,6 +25,15 @@
 #'     columns supplied, or `"tie"`.}
 #'   \item{`rank`}{The cell's rank by size of `abs(difference)`, 1 being the
 #'     widest gap. Cells with a missing difference get `NA`.}
+#'   \item{`mean`}{`(yin + yang) / 2`, the cell's overall level. Plotted
+#'     against `difference` it is a Bland-Altman plot, which shows what a
+#'     taichi grid cannot: whether the gap between the sources grows with
+#'     their size.}
+#'   \item{`observed`}{Which sources have a value in that cell: `"both"`,
+#'     `"<yin> only"`, `"<yang> only"` or `"neither"`, named after the
+#'     columns supplied. These are the four states a taichi cell can be in,
+#'     and the four that [geom_taichi()]'s `na_style = "omit"` draws
+#'     distinguishably.}
 #' }
 #'
 #' @section A caveat on `rank`:
@@ -45,7 +54,7 @@
 #'
 #' @return A data frame with one row per row of `data`: the optional `x` and
 #'   `y` cell identifiers, `yin`, `yang`, `difference`, `ratio`, `log_ratio`,
-#'   `z`, `dominant` and `rank`.
+#'   `z`, `dominant`, `rank`, `mean` and `observed`.
 #' @seealso [geom_taichi()]'s `explicit` argument, which shows one of these
 #'   statistics inside the glyph, and [geom_taichi_diff()], which draws it as
 #'   a diverging heatmap.
@@ -57,6 +66,9 @@
 #'
 #' # the five widest gaps: places to look, not findings (see the caveat above)
 #' head(summ[order(summ$rank), ], 5)
+#'
+#' # how complete is the grid?
+#' table(summ$observed)
 taichi_summary <- function(data, yin, yang, x = NULL, y = NULL) {
   if (!is.data.frame(data)) {
     rlang::abort("`data` must be a data frame.")
@@ -112,6 +124,8 @@ taichi_summary <- function(data, yin, yang, x = NULL, y = NULL) {
       levels = unique(c(yin_lab, yang_lab, "tie"))
     ),
     rank = rank_by_gap(diff),
+    mean = (yin_vals + yang_vals) / 2,
+    observed = observed_state(yin_vals, yang_vals, yin_lab, yang_lab),
     stringsAsFactors = FALSE
   )
 
@@ -365,6 +379,20 @@ zscore <- function(v) {
   }
   out[ok] <- (v[ok] - mean(v[ok])) / s
   out
+}
+
+# Which sources a cell has a value for, as the four-level factor that names
+# the states a taichi cell can be in. unique(): a column compared with itself
+# would otherwise give factor() a duplicated level.
+observed_state <- function(yin, yang, yin_lab = "yin", yang_lab = "yang") {
+  has_yin <- !is.na(yin)
+  has_yang <- !is.na(yang)
+  lvls <- unique(c("both", paste(yin_lab, "only"), paste(yang_lab, "only"),
+                   "neither"))
+  state <- ifelse(has_yin & has_yang, "both",
+           ifelse(has_yin, paste(yin_lab, "only"),
+           ifelse(has_yang, paste(yang_lab, "only"), "neither")))
+  factor(state, levels = lvls)
 }
 
 # Rank cells by how far apart the two sources are, widest gap first.

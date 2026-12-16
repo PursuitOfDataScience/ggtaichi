@@ -193,3 +193,25 @@ test_that("difference heatmap snapshot", {
     coord_fixed()
   vdiffr::expect_doppelganger("taichi-diff-tiles", p)
 })
+
+# One source missing in some cells, the other in others, and both in one:
+# the four states of a taichi cell.
+na_snap <- snap_data
+na_snap$yin[c(2, 6, 9)] <- NA
+na_snap$yang[c(4, 9)] <- NA
+
+test_that("na_style = 'omit' snapshot", {
+  skip_visual("taichi-na-omit")
+  p <- ggplot(na_snap, aes(x, y)) +
+    geom_taichi(yin = yin, yang = yang, na_style = "omit", eyes = TRUE) +
+    coord_fixed()
+  vdiffr::expect_doppelganger("taichi-na-omit", p)
+})
+
+test_that("na_style = 'hollow' snapshot", {
+  skip_visual("taichi-na-hollow")
+  p <- ggplot(na_snap, aes(x, y)) +
+    geom_taichi(yin = yin, yang = yang, na_style = "hollow", eyes = TRUE) +
+    coord_fixed()
+  vdiffr::expect_doppelganger("taichi-na-hollow", p)
+})

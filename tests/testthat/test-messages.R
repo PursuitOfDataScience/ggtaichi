@@ -114,3 +114,38 @@ test_that("the palette helpers explain what they will accept", {
   expect_snapshot(error = TRUE,
                   taichi_check_palette("red", palette = "balanced"))
 })
+
+test_that("the summary names a non-default na_style", {
+  expect_snapshot(print(geom_taichi(yin = a, yang = b, na_style = "omit")))
+  expect_snapshot(error = TRUE, geom_taichi(yin = a, yang = b,
+                                            na_style = "skip"))
+})
+
+test_that("taichi_seriate() reports its gain and refuses time", {
+  blocks <- data.frame(week = rep(1:4, 4), row = rep(c("a", "b", "c", "d"),
+                                                     each = 4))
+  blocks$x <- rep(c(1, 9, 1, 9), each = 4) + blocks$week
+  blocks$y <- rep(c(9, 1, 9, 1), each = 4) - blocks$week
+  expect_snapshot(s <- taichi_seriate(blocks, week, row, x, y))
+  expect_snapshot(error = TRUE, taichi_seriate(blocks, week, row, x, y,
+                                               axis = "x"))
+  blocks$row <- factor(blocks$row, ordered = TRUE)
+  expect_snapshot(error = TRUE, taichi_seriate(blocks, week, row, x, y))
+})
+
+test_that("the line-up says how to reveal it, and what it needs", {
+  g <- data.frame(week = rep(1:3, 3), row = rep(c("a", "b", "c"), each = 3),
+                  x = 1:9, y = 9:1)
+  set.seed(1)
+  expect_snapshot(lu <- taichi_lineup(g, week, row, x, y, n = 3,
+                                      null = "cells"))
+  expect_snapshot(taichi_reveal(lu))
+  expect_snapshot(error = TRUE, taichi_lineup(rbind(g, g), week, row, x, y))
+  expect_snapshot(lu <- taichi_lineup(g, week, row, x, y, n = 4))
+})
+
+test_that("the readers of a plot say what they need", {
+  expect_snapshot(error = TRUE, taichi_describe(d))
+  expect_snapshot(error = TRUE,
+                  taichi_check(ggplot(d, aes(x, y)) + geom_point()))
+})

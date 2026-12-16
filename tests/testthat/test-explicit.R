@@ -11,13 +11,27 @@ test_that("taichi_summary computes every statistic per cell", {
 
   expect_s3_class(s, "data.frame")
   expect_equal(names(s), c("x", "y", "yin", "yang", "difference", "ratio",
-                           "log_ratio", "z", "dominant", "rank"))
+                           "log_ratio", "z", "dominant", "rank", "mean",
+                           "observed"))
   expect_equal(s$difference, c(-8, 0, 8))
   expect_equal(s$ratio, c(1 / 9, 1, 9))
   expect_equal(s$log_ratio, log2(c(1 / 9, 1, 9)))
   expect_equal(as.character(s$dominant), c("b", "tie", "a"))
   # widest gaps rank first, and the tie ranks last
   expect_equal(s$rank, c(1L, 3L, 1L))
+})
+
+test_that("taichi_summary gives each cell's mean and its four-state observed", {
+  d <- data.frame(a = c(1, NA, 5, NA), b = c(3, 4, NA, NA))
+  s <- taichi_summary(d, yin = a, yang = b)
+  expect_equal(s$mean, c(2, NA, NA, NA))
+  expect_s3_class(s$observed, "factor")
+  expect_equal(levels(s$observed), c("both", "a only", "b only", "neither"))
+  expect_equal(as.character(s$observed),
+               c("both", "b only", "a only", "neither"))
+  # a column compared with itself still gets a valid factor
+  same <- taichi_summary(d, yin = a, yang = a)
+  expect_equal(levels(same$observed), c("both", "a only", "neither"))
 })
 
 test_that("taichi_summary's z standardises each source before differencing", {

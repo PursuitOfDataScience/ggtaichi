@@ -19,7 +19,7 @@ makes the result joinable back onto the plotting data.}
 \value{
 A data frame with one row per row of \code{data}: the optional \code{x} and
 \code{y} cell identifiers, \code{yin}, \code{yang}, \code{difference}, \code{ratio}, \code{log_ratio},
-\code{z}, \code{dominant} and \code{rank}.
+\code{z}, \code{dominant}, \code{rank}, \code{mean} and \code{observed}.
 }
 \description{
 A taichi grid is a \emph{superposition} comparison: the two sources share one
@@ -48,6 +48,15 @@ own spread?" rather than "which number is bigger?".}
 columns supplied, or \code{"tie"}.}
 \item{\code{rank}}{The cell's rank by size of \code{abs(difference)}, 1 being the
 widest gap. Cells with a missing difference get \code{NA}.}
+\item{\code{mean}}{\code{(yin + yang) / 2}, the cell's overall level. Plotted
+against \code{difference} it is a Bland-Altman plot, which shows what a
+taichi grid cannot: whether the gap between the sources grows with
+their size.}
+\item{\code{observed}}{Which sources have a value in that cell: \code{"both"},
+\code{"<yin> only"}, \code{"<yang> only"} or \code{"neither"}, named after the
+columns supplied. These are the four states a taichi cell can be in,
+and the four that \code{\link[=geom_taichi]{geom_taichi()}}'s \code{na_style = "omit"} draws
+distinguishably.}
 }
 }
 
@@ -69,6 +78,9 @@ head(summ)
 
 # the five widest gaps: places to look, not findings (see the caveat above)
 head(summ[order(summ$rank), ], 5)
+
+# how complete is the grid?
+table(summ$observed)
 }
 \seealso{
 \code{\link[=geom_taichi]{geom_taichi()}}'s \code{explicit} argument, which shows one of these

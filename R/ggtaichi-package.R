@@ -24,6 +24,12 @@
 #' and \code{geom_taichi(interactive = TRUE)} hands the plot to
 #' \pkg{ggiraph} so a reader can hover for the exact values.
 #'
+#' Reading a grid honestly has its own tools: \code{taichi_describe()} and
+#' \code{taichi_alt()} put a plot into words, \code{taichi_check()} lists what
+#' the plot cannot show and how to fix it, \code{taichi_seriate()} orders a
+#' categorical axis so that its structure is visible, and
+#' \code{taichi_lineup()} tests that structure against null data. See
+#' \code{vignette("reading")}.
 #'
 #' @keywords internal
 #' @importFrom stats sd

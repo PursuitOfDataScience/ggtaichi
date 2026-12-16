@@ -297,3 +297,99 @@
       Error in `taichi_check_palette()`:
       ! Supply either `palette` or `yin_colors` / `yang_colors`, not both.
 
+# the summary names a non-default na_style
+
+    Code
+      print(geom_taichi(yin = a, yang = b, na_style = "omit"))
+    Output
+      <ggtaichi> taichi layers for a ggplot
+        yin  : a
+        yang : b
+        eyes : off
+        NA   : fish left out
+      Add it to a plot: ggplot(data, aes(x, y)) + geom_taichi(...)
+
+---
+
+    Code
+      geom_taichi(yin = a, yang = b, na_style = "skip")
+    Condition
+      Error in `geom_taichi()`:
+      ! `na_style` must be one of "na_value", "omit", or "hollow", not "skip".
+
+# taichi_seriate() reports its gain and refuses time
+
+    Code
+      s <- taichi_seriate(blocks, week, row, x, y)
+    Message
+      Reordered `row` by optimal leaf ordering on both sources: neighbour stress 83.5 -> 27.8 (67% lower).
+
+---
+
+    Code
+      taichi_seriate(blocks, week, row, x, y, axis = "x")
+    Condition
+      Error in `taichi_seriate()`:
+      ! Can't reorder `week`.
+      x `week` is numeric, so it is a measurement or a time axis, and reordering it would scramble the series it carries. If its values are only labels, convert it with `factor()` first.
+
+---
+
+    Code
+      taichi_seriate(blocks, week, row, x, y)
+    Condition
+      Error in `taichi_seriate()`:
+      ! Neither axis can be reordered.
+      x `row` is an ordered factor, so its order is part of the data. If it really has no meaningful order, convert it with `factor(row, ordered = FALSE)` first.
+      x `week` is numeric, so it is a measurement or a time axis, and reordering it would scramble the series it carries. If its values are only labels, convert it with `factor()` first.
+
+# the line-up says how to reveal it, and what it needs
+
+    Code
+      lu <- taichi_lineup(g, week, row, x, y, n = 3, null = "cells")
+    Message
+      The real data is hidden in one of 3 panels; once you have picked one, `taichi_reveal()` shows which it is.
+
+---
+
+    Code
+      taichi_reveal(lu)
+    Message
+      The real data is panel 1 of 3.
+
+---
+
+    Code
+      taichi_lineup(rbind(g, g), week, row, x, y)
+    Condition
+      Error in `taichi_lineup()`:
+      ! A line-up needs one row per cell.
+      x 9 rows repeat a (`week`, `row`) cell already present.
+      i For faceted data, subset `data` to one panel first.
+
+---
+
+    Code
+      lu <- taichi_lineup(g, week, row, x, y, n = 4)
+    Condition
+      Warning:
+      With 3 rows there are only 2 distinct ways to re-pair them, so some of the null panels are identical. Consider `null = "cells"`, or fewer panels.
+    Message
+      The real data is hidden in one of 4 panels; once you have picked one, `taichi_reveal()` shows which it is.
+
+# the readers of a plot say what they need
+
+    Code
+      taichi_describe(d)
+    Condition
+      Error in `taichi_describe()`:
+      ! `plot` must be a ggplot with a taichi layer, such as `ggplot(data, aes(x, y)) + geom_taichi(yin = a, yang = b)`; not data.frame.
+
+---
+
+    Code
+      taichi_check(ggplot(d, aes(x, y)) + geom_point())
+    Condition
+      Error in `taichi_check()`:
+      ! `plot` has no taichi layer to read; add one with `geom_taichi()` (or `geom_yin_fish()` / `geom_yang_fish()`).
+

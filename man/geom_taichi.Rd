@@ -40,6 +40,7 @@ geom_taichi(
   linetype = 1,
   show.legend = NA,
   key_glyph = NULL,
+  na_style = c("na_value", "omit", "hollow"),
   ...
 )
 }
@@ -201,6 +202,12 @@ legend \code{shared_legend} keeps fills both halves; pass \code{"rect"}
 for the plain ggplot2 rectangles of earlier versions. Keys only appear
 for discrete fills; a continuous fill gets a colourbar.}
 
+\item{na_style}{How to draw a fish whose value is missing:
+\code{"na_value"} (the default) paints it in the scale's
+\code{na.value}, \code{"omit"} leaves it out so a half-glyph means "one
+source missing", and \code{"hollow"} draws its outline only. See the
+Missing values section.}
+
 \item{...}{Additional arguments passed to \emph{both} auto-built fill
 scales (e.g., shared \code{limits} or \code{na.value}). Because they go
 to both, an argument that suits only one kind of scale will be rejected by
@@ -308,10 +315,30 @@ via \code{\link[ggplot2]{aes}()}.
 
 \section{Missing values}{
 
-A fish whose fill value is \code{NA} is painted in the scale's
-\code{na.value} colour (pass e.g. \code{na.value = "transparent"} through
-\code{...} to change it), while \code{na.rm = TRUE} silently drops rows
-with missing positions.
+A taichi cell has four states, not two: both sources present, only yin,
+only yang, or neither. \code{na_style} decides how a fish whose value is
+\code{NA} is drawn, and so how many of those states the grid shows:
+\describe{
+\item{\code{"na_value"}}{The default, and the behaviour of every earlier
+release: the fish is painted in its scale's \code{na.value} colour
+(grey unless you pass, say, \code{na.value = "transparent"} through
+\code{...}).}
+\item{\code{"omit"}}{The fish is not drawn at all, nor is its eye. A
+half-glyph then means "only this source has data here", and all four
+states are distinguishable at a glance, so the grid doubles as a map
+of where each source is missing. If one source tends to be missing
+exactly where the other is high or low, it shows.}
+\item{\code{"hollow"}}{The fish keeps its outline and loses its fill, so
+every glyph keeps its shape and a missing value reads as unmistakably
+"no data" rather than as a pale one.}
+}
+Only a value missing in the data counts: one that ggplot2 itself drops for
+falling outside a scale's \code{limits} is still painted
+\code{na.value}. Under \code{"omit"} and \code{"hollow"} the automatic
+discrete scales also leave the "NA" key out of the legend.
+\code{\link{taichi_summary}()} reports the four states per cell in its
+\code{observed} column. \code{na.rm = TRUE} silently drops rows with
+missing positions.
 }
 
 \section{Time on an axis}{
@@ -476,6 +503,15 @@ ggplot(data, aes(x, y)) +
               yang = yang_values,
               explicit = "difference",
               explicit_channel = "angle")
+
+# a missing value leaves its fish out, so a half-glyph means "one source"
+
+data$yang_gaps <- replace(data$yang_values, c(2, 6), NA)
+
+ggplot(data, aes(x, y)) +
+  geom_taichi(yin = yin_values,
+              yang = yang_gaps,
+              na_style = "omit")
 
 # tooltips carry the exact values; needs ggiraph to view
 

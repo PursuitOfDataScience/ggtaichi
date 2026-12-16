@@ -81,10 +81,30 @@
 #' via \code{\link[ggplot2]{aes}()}.
 #'
 #' @section Missing values:
-#' A fish whose fill value is \code{NA} is painted in the scale's
-#' \code{na.value} colour (pass e.g. \code{na.value = "transparent"} through
-#' \code{...} to change it), while \code{na.rm = TRUE} silently drops rows
-#' with missing positions.
+#' A taichi cell has four states, not two: both sources present, only yin,
+#' only yang, or neither. \code{na_style} decides how a fish whose value is
+#' \code{NA} is drawn, and so how many of those states the grid shows:
+#' \describe{
+#'   \item{\code{"na_value"}}{The default, and the behaviour of every earlier
+#'     release: the fish is painted in its scale's \code{na.value} colour
+#'     (grey unless you pass, say, \code{na.value = "transparent"} through
+#'     \code{...}).}
+#'   \item{\code{"omit"}}{The fish is not drawn at all, nor is its eye. A
+#'     half-glyph then means "only this source has data here", and all four
+#'     states are distinguishable at a glance, so the grid doubles as a map
+#'     of where each source is missing. If one source tends to be missing
+#'     exactly where the other is high or low, it shows.}
+#'   \item{\code{"hollow"}}{The fish keeps its outline and loses its fill, so
+#'     every glyph keeps its shape and a missing value reads as unmistakably
+#'     "no data" rather than as a pale one.}
+#' }
+#' Only a value missing in the data counts: one that ggplot2 itself drops for
+#' falling outside a scale's \code{limits} is still painted
+#' \code{na.value}. Under \code{"omit"} and \code{"hollow"} the automatic
+#' discrete scales also leave the "NA" key out of the legend.
+#' \code{\link{taichi_summary}()} reports the four states per cell in its
+#' \code{observed} column. \code{na.rm = TRUE} silently drops rows with
+#' missing positions.
 #'
 #' @section Time on an axis:
 #' Putting time on \code{x} makes each row of the grid a time series drawn as
@@ -319,6 +339,11 @@
 #'   legend \code{shared_legend} keeps fills both halves; pass \code{"rect"}
 #'   for the plain ggplot2 rectangles of earlier versions. Keys only appear
 #'   for discrete fills; a continuous fill gets a colourbar.
+#' @param na_style How to draw a fish whose value is missing:
+#'   \code{"na_value"} (the default) paints it in the scale's
+#'   \code{na.value}, \code{"omit"} leaves it out so a half-glyph means "one
+#'   source missing", and \code{"hollow"} draws its outline only. See the
+#'   Missing values section.
 #' @param ... Additional arguments passed to \emph{both} auto-built fill
 #'   scales (e.g., shared \code{limits} or \code{na.value}). Because they go
 #'   to both, an argument that suits only one kind of scale will be rejected by
@@ -389,6 +414,15 @@
 #'               explicit = "difference",
 #'               explicit_channel = "angle")
 #'
+#' # a missing value leaves its fish out, so a half-glyph means "one source"
+#'
+#' data$yang_gaps <- replace(data$yang_values, c(2, 6), NA)
+#'
+#' ggplot(data, aes(x, y)) +
+#'   geom_taichi(yin = yin_values,
+#'               yang = yang_gaps,
+#'               na_style = "omit")
+#'
 #' # tooltips carry the exact values; needs ggiraph to view
 #'
 #' if (requireNamespace("ggiraph", quietly = TRUE)) {
@@ -434,6 +468,7 @@ geom_taichi <- function(
   linetype = 1,
   show.legend = NA,
   key_glyph = NULL,
+  na_style = c("na_value", "omit", "hollow"),
   ...) {
 
   if (rlang::quo_is_missing(rlang::enquo(yin))) {
@@ -473,6 +508,8 @@ geom_taichi <- function(
                                         arg_nm = "explicit_channel")
   data_id_by <- rlang::arg_match0(data_id_by, data_id_scopes,
                                   arg_nm = "data_id_by")
+  na_style <- rlang::arg_match0(na_style, taichi_na_styles,
+                                arg_nm = "na_style")
   if (!is.null(explicit_range)) {
     if (!is.numeric(explicit_range) || length(explicit_range) != 2 ||
         !all(is.finite(explicit_range))) {
@@ -639,7 +676,8 @@ geom_taichi <- function(
     colour = colour, linewidth = linewidth, linetype = linetype,
     show.legend = show.legend,
     eyes = eyes,
-    interactive = interactive
+    interactive = interactive,
+    na_style = na_style
   )
   if (!is.null(width))  shared_params$width  <- width
   if (!is.null(height)) shared_params$height <- height
@@ -747,6 +785,34 @@ geom_taichi <- function(
     yang_params
   ))
 
+  # What this call asked for, kept on both layers so that functions reading a
+  # finished plot (taichi_describe(), taichi_check()) can tell which column
+  # each fish shows, what the legends are called and which channels are in
+  # use, instead of reverse-engineering it from layers that ggnewscale has
+  # since renamed. Children of these layers (ggnewscale's, and the interactive
+  # copies made at `+` time) inherit the field.
+  meta <- list(
+    yin = yin_quo, yang = yang_quo,
+    yin_label = yin_label, yang_label = yang_name,
+    yin_name = yin_name, yang_name = yang_name,
+    yin_colors = yin_colors,
+    yang_colors = if (shared_legend) yin_colors else yang_colors,
+    yin_colors_user = colors_user,
+    yang_colors_user = if (shared_legend) colors_user else yang_colors_user,
+    palette = if (is.character(palette)) palette else NULL,
+    custom_yin_scale = !is.null(yin_scale),
+    custom_yang_scale = !is.null(yang_scale),
+    shared_limits = shared_limits, shared_legend = shared_legend,
+    eyes = eyes,
+    angle = if (rlang::quo_is_null(angle_quo)) NULL else angle_quo,
+    yin_eye_size = if (is_constant_quo(yin_eye_size_quo)) NULL else yin_eye_size_quo,
+    yang_eye_size = if (is_constant_quo(yang_eye_size_quo)) NULL else yang_eye_size_quo,
+    explicit = explicit, explicit_channel = explicit_channel,
+    na_style = na_style, interactive = interactive
+  )
+  yin_layer$ggtaichi <- c(meta, list(fish = "yin"))
+  yang_layer$ggtaichi <- c(meta, list(fish = "yang"))
+
   result <- list(
     yin_layer = yin_layer,
     yin_mapping = yin_aes,
@@ -769,6 +835,7 @@ geom_taichi <- function(
     explicit = explicit,
     explicit_channel = explicit_channel,
     interactive = interactive,
+    na_style = na_style,
     data_id_by = data_id_by,
     has_tooltip = !rlang::quo_is_null(tooltip_quo),
     has_data_id = !rlang::quo_is_null(data_id_quo)
@@ -789,6 +856,10 @@ print.ggtaichi_plot <- function(x, ...) {
   }
   if (isTRUE(x$interactive)) {
     cat("  hover: interactive, highlighting by ", x$data_id_by, "\n", sep = "")
+  }
+  if (!is.null(x$na_style) && !identical(x$na_style, "na_value")) {
+    cat("  NA   : ", switch(x$na_style, omit = "fish left out",
+                            hollow = "fish drawn hollow"), "\n", sep = "")
   }
   if (isTRUE(x$shared_legend)) {
     cat("  scale: shared limits, single legend\n")
@@ -1005,6 +1076,13 @@ ggplot_add.ggtaichi_plot <- function(object, plot, ...) {
         scale_col <- grDevices::colorRampPalette(colors)(n_vals)
       }
       dots$guide <- dots$guide %||% ggplot2::guide_legend(order = order)
+      # A fish that is left out or drawn hollow is not painted na.value, so
+      # an "NA" key in that colour would describe something the plot does
+      # not show.
+      if (!identical(object$na_style %||% "na_value", "na_value") &&
+          is.null(dots$na.translate)) {
+        dots$na.translate <- FALSE
+      }
       scale <- do_call_quoted(ggplot2::scale_fill_manual,
                               c(list(name = name, values = scale_col), dots))
     } else {
@@ -1267,12 +1345,43 @@ rescale_eye_size <- function(x) {
 }
 
 
+# The ways a fish with no value can be drawn (see `na_style`).
+taichi_na_styles <- c("na_value", "omit", "hollow")
+
+# The outline a hollow fish gets when the layer has none of its own: a grey
+# that reads on a light and a dark panel, at a width (in mm) that survives a
+# small glyph.
+taichi_hollow_colour <- "grey50"
+taichi_hollow_linewidth <- 0.3
+
+# The name under which this geom's fill reaches setup_data(). It is "fill"
+# unless ggnewscale has renamed it in a layer before a new_scale_fill() break,
+# and that renaming is applied to the geom's default_aes too, so the geom
+# itself knows.
+taichi_fill_aes <- function(geom) {
+  nms <- names(geom$default_aes)
+  hit <- nms[nms == "fill" | grepl("^fill_", nms)]
+  if (length(hit) == 0) "fill" else hit[1]
+}
+
+
 # Build the grob (fish bodies, and optionally their eyes) for every taichi
 # cell of one panel. The heavy lifting happens at draw time in
 # makeContent.taichi_cells(), where the per-cell radius can be resolved
 # against the physical panel size (keeping every glyph round under resize)
 # and all cells collapse into one id-batched polygon plus one circle grob.
-draw_taichi <- function(coords, fish, eyes = FALSE, interactive = FALSE) {
+draw_taichi <- function(coords, fish, eyes = FALSE, interactive = FALSE,
+                        na_style = "na_value") {
+
+  # Which fish had no value in the data. Recorded in setup_data(), before the
+  # scale painted the missing ones na.value and made them indistinguishable
+  # from a real colour.
+  missing <- as.logical(coords$taichi_na %||% rep(FALSE, nrow(coords)))
+  missing[is.na(missing)] <- FALSE
+  if (identical(na_style, "omit") && any(missing)) {
+    coords <- coords[!missing, , drop = FALSE]
+    missing <- missing[!missing]
+  }
 
   n <- nrow(coords)
   if (n == 0) return(grid::nullGrob())
@@ -1303,6 +1412,18 @@ draw_taichi <- function(coords, fish, eyes = FALSE, interactive = FALSE) {
   eye_cols  <- as.character(coords$eye_colour %||%
     rep(if (fish == "yang") "black" else "white", n))
 
+  fill <- alpha(coords$fill, coords$alpha)
+  outline <- rep_len(coords$colour %||% NA, n)
+  if (identical(na_style, "hollow") && any(missing)) {
+    # Outline only. The layer's own outline colour if it has one, otherwise
+    # a mid grey that reads on light and dark panels alike; a hairline would
+    # vanish exactly where the reader most needs to see "no data".
+    fill[missing] <- NA
+    outline[missing & is.na(outline)] <- taichi_hollow_colour
+    lwd_vals[missing] <- pmax(lwd_vals[missing], taichi_hollow_linewidth)
+    eye_sizes[missing] <- NA
+  }
+
   grid::gTree(
     cx = (coords$xmin + coords$xmax) / 2,
     cy = (coords$ymin + coords$ymax) / 2,
@@ -1310,8 +1431,8 @@ draw_taichi <- function(coords, fish, eyes = FALSE, interactive = FALSE) {
     h  = coords$ymax - coords$ymin,
     angle = angles,
     radius = radius,
-    fill = alpha(coords$fill, coords$alpha),
-    col = coords$colour,
+    fill = fill,
+    col = outline,
     lwd = lwd_vals * .pt,
     lty = coords$linetype,
     fish = fish,
@@ -1445,7 +1566,21 @@ check_taichi_coord <- function(coord) {
 # Shared setup: convert (x, y) cell centers into a bounding box, and rescale
 # mapped eye sizes (the eye_size column only exists here when it was mapped;
 # constants arrive later as aesthetic parameters and are used verbatim).
-taichi_setup_data <- function(data, params) {
+taichi_setup_data <- function(data, params, fill_aes = "fill") {
+  # Record which fish have no value, while the fill column still holds the
+  # data rather than colours: once the scale has mapped it, a missing value is
+  # just na.value, a colour like any other, and na_style could not find it.
+  # The column is looked up by the name this layer's geom gives its fill,
+  # because ggnewscale renames it (to fill_ggnewscale_1 and so on) in every
+  # layer before a new_scale_fill() break, and only renames it back just
+  # before drawing.
+  fill_vals <- data[[fill_aes]] %||% data[["fill"]]
+  data$taichi_na <- if (is.null(fill_vals)) {
+    rep(FALSE, nrow(data))
+  } else {
+    is.na(fill_vals)
+  }
+
   data$width  <- data$width  %||% params$width  %||% resolution(data$x, FALSE)
   data$height <- data$height %||% params$height %||% resolution(data$y, FALSE)
 
@@ -1537,13 +1672,16 @@ GeomYinFish <- ggplot2::ggproto("GeomYinFish", ggplot2::Geom,
 
   rename_size = TRUE,
 
-  setup_data = function(data, params) taichi_setup_data(data, params),
+  setup_data = function(self, data, params) {
+    taichi_setup_data(data, params, fill_aes = taichi_fill_aes(self))
+  },
 
   draw_panel = function(data, panel_params, coord, eyes = FALSE,
-                        interactive = FALSE) {
+                        interactive = FALSE, na_style = "na_value") {
     check_taichi_coord(coord)
     coords <- coord$transform(data, panel_params)
-    draw_taichi(coords, "yin", eyes = eyes, interactive = interactive)
+    draw_taichi(coords, "yin", eyes = eyes, interactive = interactive,
+                na_style = na_style)
   },
 
   # These literal fallbacks are replaced at load time with theme-aware ones
@@ -1600,6 +1738,10 @@ GeomYinFish <- ggplot2::ggproto("GeomYinFish", ggplot2::Geom,
 #' @param show.legend Logical. Should this layer be included in the legends?
 #' @param key_glyph Legend key glyph; defaults to this fish's half of a
 #'   taichi symbol (see [draw_key_taichi()]). Passed to [ggplot2::layer()].
+#' @param na_style How to draw a fish whose `fill` value is missing:
+#'   `"na_value"` (the default) paints it in the scale's `na.value`,
+#'   `"omit"` leaves it (and its eye) out, and `"hollow"` draws its outline
+#'   only. See the Missing values section of [geom_taichi()].
 #' @param ... Other arguments passed to [ggplot2::layer()]: either aesthetics
 #'   used as constant parameters (e.g. `eye_size = 0.2`) or geom parameters.
 #' @return A ggplot2 layer drawing one fish per cell.
@@ -1629,14 +1771,18 @@ geom_yin_fish <- function(mapping = NULL, data = NULL,
                           show.legend = NA,
                           inherit.aes = TRUE,
                           key_glyph = NULL,
+                          na_style = c("na_value", "omit", "hollow"),
                           ...) {
   check_flag(eyes, "eyes")
   check_flag(interactive, "interactive")
+  na_style <- rlang::arg_match0(na_style, taichi_na_styles,
+                                arg_nm = "na_style")
   if (isTRUE(interactive)) check_ggiraph()
   params <- list(
     na.rm = na.rm,
     eyes = eyes,
     interactive = interactive,
+    na_style = na_style,
     ...
   )
   if (!is.null(width))  params$width  <- width
@@ -1662,10 +1808,11 @@ geom_yin_fish <- function(mapping = NULL, data = NULL,
 GeomYangFish <- ggplot2::ggproto("GeomYangFish", GeomYinFish,
 
   draw_panel = function(data, panel_params, coord, eyes = FALSE,
-                        interactive = FALSE) {
+                        interactive = FALSE, na_style = "na_value") {
     check_taichi_coord(coord)
     coords <- coord$transform(data, panel_params)
-    draw_taichi(coords, "yang", eyes = eyes, interactive = interactive)
+    draw_taichi(coords, "yang", eyes = eyes, interactive = interactive,
+                na_style = na_style)
   },
 
   default_aes = ggplot2::aes(fill = "grey20", colour = NA,
@@ -1692,14 +1839,18 @@ geom_yang_fish <- function(mapping = NULL, data = NULL,
                            show.legend = NA,
                            inherit.aes = TRUE,
                            key_glyph = NULL,
+                           na_style = c("na_value", "omit", "hollow"),
                            ...) {
   check_flag(eyes, "eyes")
   check_flag(interactive, "interactive")
+  na_style <- rlang::arg_match0(na_style, taichi_na_styles,
+                                arg_nm = "na_style")
   if (isTRUE(interactive)) check_ggiraph()
   params <- list(
     na.rm = na.rm,
     eyes = eyes,
     interactive = interactive,
+    na_style = na_style,
     ...
   )
   if (!is.null(width))  params$width  <- width

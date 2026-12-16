@@ -20,6 +20,8 @@ navbar:
   left:
   - text: Get started
     href: articles/ggtaichi.html
+  - text: Reading a grid
+    href: articles/reading.html
   - text: Animations
     href: articles/animations.html
   - text: Gallery
@@ -50,6 +52,18 @@ reference:
   contents:
   - taichi_summary
   - geom_taichi_diff
+
+- title: Reading the grid
+  desc: >
+    A taichi grid is an unfamiliar mark read as a texture, which is where the
+    eye finds patterns in noise. These describe a plot in words, check it for
+    what it cannot show, order its rows so structure is visible, and test
+    whether that structure beats noise.
+  contents:
+  - taichi_describe
+  - taichi_check
+  - taichi_seriate
+  - taichi_lineup
 
 - title: Palettes
   desc: >
