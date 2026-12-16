@@ -37,6 +37,19 @@ binned ones worth reaching for on a dense grid; and
 `geom_taichi(interactive = TRUE)` hands the plot to ggiraph so a reader
 can hover for the exact values.
 
+Reading a grid honestly has its own tools:
+[`taichi_describe()`](https://pursuitofdatascience.github.io/ggtaichi/reference/taichi_describe.md)
+and
+[`taichi_alt()`](https://pursuitofdatascience.github.io/ggtaichi/reference/taichi_describe.md)
+put a plot into words,
+[`taichi_check()`](https://pursuitofdatascience.github.io/ggtaichi/reference/taichi_check.md)
+lists what the plot cannot show and how to fix it,
+[`taichi_seriate()`](https://pursuitofdatascience.github.io/ggtaichi/reference/taichi_seriate.md)
+orders a categorical axis so that its structure is visible, and
+[`taichi_lineup()`](https://pursuitofdatascience.github.io/ggtaichi/reference/taichi_lineup.md)
+tests that structure against null data. See
+[`vignette("reading")`](https://pursuitofdatascience.github.io/ggtaichi/articles/reading.md).
+
 ## See also
 
 Useful links:

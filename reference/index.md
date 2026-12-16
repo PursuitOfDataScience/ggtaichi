@@ -26,6 +26,26 @@ own.
 - [`geom_taichi_diff()`](https://pursuitofdatascience.github.io/ggtaichi/reference/geom_taichi_diff.md)
   : The difference between the two sources, as a heatmap
 
+## Reading the grid
+
+A taichi grid is an unfamiliar mark read as a texture, which is where
+the eye finds patterns in noise. These describe a plot in words, check
+it for what it cannot show, order its rows so structure is visible, and
+test whether that structure beats noise.
+
+- [`taichi_describe()`](https://pursuitofdatascience.github.io/ggtaichi/reference/taichi_describe.md)
+  [`taichi_alt()`](https://pursuitofdatascience.github.io/ggtaichi/reference/taichi_describe.md)
+  : Describe a taichi grid in words
+- [`taichi_check()`](https://pursuitofdatascience.github.io/ggtaichi/reference/taichi_check.md)
+  : Check a taichi grid for the problems it cannot show you
+- [`taichi_seriate()`](https://pursuitofdatascience.github.io/ggtaichi/reference/taichi_seriate.md)
+  : Reorder the rows or columns of a taichi grid so that its structure
+  shows
+- [`taichi_lineup()`](https://pursuitofdatascience.github.io/ggtaichi/reference/taichi_lineup.md)
+  [`taichi_rorschach()`](https://pursuitofdatascience.github.io/ggtaichi/reference/taichi_lineup.md)
+  [`taichi_reveal()`](https://pursuitofdatascience.github.io/ggtaichi/reference/taichi_lineup.md)
+  : Is the pattern real? Line-ups and Rorschach plots for a taichi grid
+
 ## Palettes
 
 The two fill ramps are compared against each other, so pairing them is a

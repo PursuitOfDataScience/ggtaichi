@@ -5,6 +5,7 @@
 <url><loc>https://pursuitofdatascience.github.io/ggtaichi/articles/gallery.html</loc></url>
 <url><loc>https://pursuitofdatascience.github.io/ggtaichi/articles/ggtaichi.html</loc></url>
 <url><loc>https://pursuitofdatascience.github.io/ggtaichi/articles/index.html</loc></url>
+<url><loc>https://pursuitofdatascience.github.io/ggtaichi/articles/reading.html</loc></url>
 <url><loc>https://pursuitofdatascience.github.io/ggtaichi/authors.html</loc></url>
 <url><loc>https://pursuitofdatascience.github.io/ggtaichi/index.html</loc></url>
 <url><loc>https://pursuitofdatascience.github.io/ggtaichi/news/index.html</loc></url>
@@ -21,9 +22,13 @@
 <url><loc>https://pursuitofdatascience.github.io/ggtaichi/reference/remove_padding.html</loc></url>
 <url><loc>https://pursuitofdatascience.github.io/ggtaichi/reference/scale_taichi.html</loc></url>
 <url><loc>https://pursuitofdatascience.github.io/ggtaichi/reference/states_tg.html</loc></url>
+<url><loc>https://pursuitofdatascience.github.io/ggtaichi/reference/taichi_check.html</loc></url>
 <url><loc>https://pursuitofdatascience.github.io/ggtaichi/reference/taichi_check_palette.html</loc></url>
+<url><loc>https://pursuitofdatascience.github.io/ggtaichi/reference/taichi_describe.html</loc></url>
+<url><loc>https://pursuitofdatascience.github.io/ggtaichi/reference/taichi_lineup.html</loc></url>
 <url><loc>https://pursuitofdatascience.github.io/ggtaichi/reference/taichi_palette.html</loc></url>
 <url><loc>https://pursuitofdatascience.github.io/ggtaichi/reference/taichi_palette_pair.html</loc></url>
+<url><loc>https://pursuitofdatascience.github.io/ggtaichi/reference/taichi_seriate.html</loc></url>
 <url><loc>https://pursuitofdatascience.github.io/ggtaichi/reference/taichi_summary.html</loc></url>
 <url><loc>https://pursuitofdatascience.github.io/ggtaichi/reference/theme_taichi.html</loc></url>
 </urlset>

@@ -17,7 +17,7 @@ stack scales differently, or to draw only one source."><meta property="og:image"
 
     <a class="navbar-brand me-2" href="../index.html">ggtaichi</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.3.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.4.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -26,6 +26,7 @@ stack scales differently, or to draw only one source."><meta property="og:image"
 
     <div id="navbar" class="collapse navbar-collapse ms-3">
       <ul class="navbar-nav me-auto"><li class="nav-item"><a class="nav-link" href="../articles/ggtaichi.html">Get started</a></li>
+<li class="nav-item"><a class="nav-link" href="../articles/reading.html">Reading a grid</a></li>
 <li class="nav-item"><a class="nav-link" href="../articles/animations.html">Animations</a></li>
 <li class="nav-item"><a class="nav-link" href="../articles/gallery.html">Gallery</a></li>
 <li class="active nav-item"><a class="nav-link" href="../reference/index.html">Reference</a></li>
@@ -67,6 +68,7 @@ stack scales differently, or to draw only one source.</p>
 <span>  show.legend <span class="op">=</span> <span class="cn">NA</span>,</span>
 <span>  inherit.aes <span class="op">=</span> <span class="cn">TRUE</span>,</span>
 <span>  key_glyph <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  na_style <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"na_value"</span>, <span class="st">"omit"</span>, <span class="st">"hollow"</span><span class="op">)</span>,</span>
 <span>  <span class="va">...</span></span>
 <span><span class="op">)</span></span>
 <span></span>
@@ -83,6 +85,7 @@ stack scales differently, or to draw only one source.</p>
 <span>  show.legend <span class="op">=</span> <span class="cn">NA</span>,</span>
 <span>  inherit.aes <span class="op">=</span> <span class="cn">TRUE</span>,</span>
 <span>  key_glyph <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  na_style <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"na_value"</span>, <span class="st">"omit"</span>, <span class="st">"hollow"</span><span class="op">)</span>,</span>
 <span>  <span class="va">...</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
@@ -122,6 +125,13 @@ missing <code>fill</code> is drawn in the scale's <code>na.value</code> instead.
 <dt id="arg-key-glyph">key_glyph<a class="anchor" aria-label="anchor" href="#arg-key-glyph"></a></dt>
 <dd><p>Legend key glyph; defaults to this fish's half of a
 taichi symbol (see <code><a href="draw_key_taichi.html">draw_key_taichi()</a></code>). Passed to <code><a href="https://ggplot2.tidyverse.org/reference/layer.html" class="external-link">ggplot2::layer()</a></code>.</p></dd>
+
+
+<dt id="arg-na-style">na_style<a class="anchor" aria-label="anchor" href="#arg-na-style"></a></dt>
+<dd><p>How to draw a fish whose <code>fill</code> value is missing:
+<code>"na_value"</code> (the default) paints it in the scale's <code>na.value</code>,
+<code>"omit"</code> leaves it (and its eye) out, and <code>"hollow"</code> draws its outline
+only. See the Missing values section of <code><a href="geom_taichi.html">geom_taichi()</a></code>.</p></dd>
 
 
 <dt id="arg--">...<a class="anchor" aria-label="anchor" href="#arg--"></a></dt>

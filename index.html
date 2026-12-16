@@ -10,8 +10,8 @@
 <script src="deps/bootstrap-5.3.8/bootstrap.bundle.min.js"></script><link href="deps/font-awesome-6.5.2/css/all.min.css" rel="stylesheet">
 <link href="deps/font-awesome-6.5.2/css/v4-shims.min.css" rel="stylesheet">
 <script src="deps/headroom-0.11.0/headroom.min.js"></script><script src="deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="deps/search-1.0.0/fuse.min.js"></script><script src="deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="pkgdown.js"></script><meta property="og:title" content="Taichi-Diagram Visualization for Two Data Sources">
-<meta name="description" content="A data visualization design that compares two (usually on a par with each other) data sources on one grid of taichi (yin-yang) diagrams, where the two interlocking fish of every symbol are filled by the two sources, while inheriting ggplot2 features.">
-<meta property="og:description" content="A data visualization design that compares two (usually on a par with each other) data sources on one grid of taichi (yin-yang) diagrams, where the two interlocking fish of every symbol are filled by the two sources, while inheriting ggplot2 features.">
+<meta name="description" content="A data visualization design that compares two (usually on a par with each other) data sources on one grid of taichi (yin-yang) diagrams, where the two interlocking fish of every symbol are filled by the two sources, while inheriting ggplot2 features. Companion tools describe a plot in words for alternative text, check it for misleading choices, reorder its rows so that structure shows, and test its patterns against null data with visual line-ups.">
+<meta property="og:description" content="A data visualization design that compares two (usually on a par with each other) data sources on one grid of taichi (yin-yang) diagrams, where the two interlocking fish of every symbol are filled by the two sources, while inheriting ggplot2 features. Companion tools describe a plot in words for alternative text, check it for misleading choices, reorder its rows so that structure shows, and test its patterns against null data with visual line-ups.">
 <meta property="og:image" content="https://pursuitofdatascience.github.io/ggtaichi/logo.png">
 </head>
 <body>
@@ -22,7 +22,7 @@
 
     <a class="navbar-brand me-2" href="index.html">ggtaichi</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.3.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.4.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -32,6 +32,7 @@
     <div id="navbar" class="collapse navbar-collapse ms-3">
       <ul class="navbar-nav me-auto">
 <li class="nav-item"><a class="nav-link" href="articles/ggtaichi.html">Get started</a></li>
+<li class="nav-item"><a class="nav-link" href="articles/reading.html">Reading a grid</a></li>
 <li class="nav-item"><a class="nav-link" href="articles/animations.html">Animations</a></li>
 <li class="nav-item"><a class="nav-link" href="articles/gallery.html">Gallery</a></li>
 <li class="nav-item"><a class="nav-link" href="reference/index.html">Reference</a></li>
@@ -56,214 +57,125 @@
 <p><strong>Two data sources. One grid of yin-yang glyphs. Both halves at a glance.</strong></p>
 <p>A <code><a href="https://ggplot2.tidyverse.org/reference/geom_tile.html" class="external-link">geom_tile()</a></code> heatmap gives you one number per cell. <code><a href="reference/geom_taichi.html">geom_taichi()</a></code> gives you two.</p>
 <div class="section level2">
-<h2 id="install">Install<a class="anchor" aria-label="anchor" href="#install"></a>
+<h2 id="rocket-get-started">🚀 Get started<a class="anchor" aria-label="anchor" href="#rocket-get-started"></a>
 </h2>
+<ol style="list-style-type: decimal">
+<li>Install: <code>install.packages("ggtaichi")</code>
+</li>
+<li>Load: <code><a href="https://pursuitofdatascience.github.io/ggtaichi/">library(ggtaichi); library(ggplot2)</a></code>
+</li>
+<li>Draw: map the cell to <code>x</code> and <code>y</code>, then hand one source to each fish.</li>
+</ol>
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/utils/install.packages.html" class="external-link">install.packages</a></span><span class="op">(</span><span class="st">"ggtaichi"</span><span class="op">)</span></span>
-<span></span>
-<span><span class="co"># development version</span></span>
-<span><span class="fu">devtools</span><span class="fu">::</span><span class="fu">install_github</span><span class="op">(</span><span class="st">"PursuitOfDataScience/ggtaichi"</span><span class="op">)</span></span></code></pre></div>
-</div>
-<div class="section level2">
-<h2 id="one-glyph-two-numbers">One glyph, two numbers<a class="anchor" aria-label="anchor" href="#one-glyph-two-numbers"></a>
-</h2>
-<p>Yin takes one source, yang the other. No decoration: every drop of ink is data.</p>
-<div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://pursuitofdatascience.github.io/ggtaichi/">ggtaichi</a></span><span class="op">)</span></span>
 <span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://ggplot2.tidyverse.org" class="external-link">ggplot2</a></span><span class="op">)</span></span>
 <span></span>
-<span><span class="va">one</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>x <span class="op">=</span> <span class="fl">1</span>, y <span class="op">=</span> <span class="fl">1</span>, google <span class="op">=</span> <span class="fl">7</span>, twitter <span class="op">=</span> <span class="fl">3</span><span class="op">)</span></span>
-<span></span>
-<span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggplot.html" class="external-link">ggplot</a></span><span class="op">(</span><span class="va">one</span>, <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes</a></span><span class="op">(</span><span class="va">x</span>, <span class="va">y</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu"><a href="reference/geom_taichi.html">geom_taichi</a></span><span class="op">(</span>yin <span class="op">=</span> <span class="va">twitter</span>, yang <span class="op">=</span> <span class="va">google</span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/coord_fixed.html" class="external-link">coord_fixed</a></span><span class="op">(</span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu"><a href="reference/theme_taichi.html">theme_taichi</a></span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
-<p><img src="reference/figures/README-anatomy-1.png" alt="A single large taichi diagram whose red (yang) half encodes one data source and grey (yin) half the other." style="display: block; margin: auto;"></p>
-</div>
-<div class="section level2">
-<h2 id="now-a-grid-of-them">Now a grid of them<a class="anchor" aria-label="anchor" href="#now-a-grid-of-them"></a>
-</h2>
-<div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">pitts_small</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/subset.html" class="external-link">subset</a></span><span class="op">(</span><span class="va">pitts_tg</span>, <span class="va">week</span> <span class="op">&lt;=</span> <span class="fl">6</span><span class="op">)</span></span>
-<span></span>
-<span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggplot.html" class="external-link">ggplot</a></span><span class="op">(</span><span class="va">pitts_small</span>, <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes</a></span><span class="op">(</span><span class="va">week</span>, <span class="va">category</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
+<span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggplot.html" class="external-link">ggplot</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/subset.html" class="external-link">subset</a></span><span class="op">(</span><span class="va">pitts_tg</span>, <span class="va">week</span> <span class="op">&lt;=</span> <span class="fl">6</span><span class="op">)</span>, <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes</a></span><span class="op">(</span><span class="va">week</span>, <span class="va">category</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="reference/geom_taichi.html">geom_taichi</a></span><span class="op">(</span>yin <span class="op">=</span> <span class="va">Twitter</span>, yang <span class="op">=</span> <span class="va">Google</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="reference/theme_taichi.html">theme_taichi</a></span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
 <p><img src="reference/figures/README-pitts-1.png" alt="A six-week grid of taichi diagrams for nine Pittsburgh COVID categories, the yang fish shaded red by Google and the yin fish grey by Twitter." style="display: block; margin: auto;"></p>
-<p><code>Covid</code> runs dark in both halves, heavy on Twitter and Google alike. <code>Masks</code> darkens on Twitter but stays pale pink: little Google.</p>
+<p>Each glyph is one cell: yin (grey, head in the upper bulb) is Twitter, yang (red, head in the lower bulb) is Google. <code>Covid</code> runs dark in both halves.</p>
 </div>
 <div class="section level2">
-<h2 id="the-eyes-are-data-too">The eyes are data too<a class="anchor" aria-label="anchor" href="#the-eyes-are-data-too"></a>
+<h2 id="cyclone-the-eyes-the-tilt-the-motion">🌀 The eyes, the tilt, the motion<a class="anchor" aria-label="anchor" href="#cyclone-the-eyes-the-tilt-the-motion"></a>
 </h2>
-<p>Six dimensions in one mark: <code>x</code>, <code>y</code>, two fills, two eyes.</p>
-<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">quad</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>x <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">2</span>, <span class="fl">1</span>, <span class="fl">2</span><span class="op">)</span>, y <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">2</span>, <span class="fl">2</span>, <span class="fl">1</span>, <span class="fl">1</span><span class="op">)</span>,</span>
-<span>                   yin <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">3</span>, <span class="fl">5</span>, <span class="fl">7</span>, <span class="fl">9</span><span class="op">)</span>, yang <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">9</span>, <span class="fl">7</span>, <span class="fl">5</span>, <span class="fl">3</span><span class="op">)</span>,</span>
-<span>                   reach <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">10</span>, <span class="fl">40</span>, <span class="fl">25</span>, <span class="fl">5</span><span class="op">)</span>, quality <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">2</span>, <span class="fl">1</span>, <span class="fl">4</span>, <span class="fl">8</span><span class="op">)</span><span class="op">)</span></span>
-<span></span>
-<span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggplot.html" class="external-link">ggplot</a></span><span class="op">(</span><span class="va">quad</span>, <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes</a></span><span class="op">(</span><span class="va">x</span>, <span class="va">y</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu"><a href="reference/geom_taichi.html">geom_taichi</a></span><span class="op">(</span>yin <span class="op">=</span> <span class="va">yin</span>, yang <span class="op">=</span> <span class="va">yang</span>, eyes <span class="op">=</span> <span class="cn">TRUE</span>,</span>
-<span>              yin_eye_size <span class="op">=</span> <span class="va">reach</span>, yang_eye_size <span class="op">=</span> <span class="va">quality</span>,</span>
-<span>              limits <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">10</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/coord_fixed.html" class="external-link">coord_fixed</a></span><span class="op">(</span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu"><a href="reference/theme_taichi.html">theme_taichi</a></span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
-<p><img src="reference/figures/README-eyes-1.png" alt="A two-by-two grid of taichi diagrams with classic eyes whose sizes vary from cell to cell, encoding two extra variables." style="display: block; margin: auto;"></p>
-</div>
-<div class="section level2">
-<h2 id="spin-it">Spin it<a class="anchor" aria-label="anchor" href="#spin-it"></a>
-</h2>
-<p><code>angle</code> takes a constant or a column: a seventh channel.</p>
-<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">rot</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>x <span class="op">=</span> <span class="fl">1</span><span class="op">:</span><span class="fl">4</span>, y <span class="op">=</span> <span class="fl">1</span>, yin <span class="op">=</span> <span class="fl">1</span><span class="op">:</span><span class="fl">4</span>, yang <span class="op">=</span> <span class="fl">4</span><span class="op">:</span><span class="fl">1</span>,</span>
-<span>                  turn <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">45</span>, <span class="fl">90</span>, <span class="fl">135</span><span class="op">)</span><span class="op">)</span></span>
-<span></span>
-<span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggplot.html" class="external-link">ggplot</a></span><span class="op">(</span><span class="va">rot</span>, <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes</a></span><span class="op">(</span><span class="va">x</span>, <span class="va">y</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu"><a href="reference/geom_taichi.html">geom_taichi</a></span><span class="op">(</span>yin <span class="op">=</span> <span class="va">yin</span>, yang <span class="op">=</span> <span class="va">yang</span>, angle <span class="op">=</span> <span class="va">turn</span>, eyes <span class="op">=</span> <span class="cn">TRUE</span>,</span>
-<span>              limits <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">5</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/coord_fixed.html" class="external-link">coord_fixed</a></span><span class="op">(</span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu"><a href="reference/theme_taichi.html">theme_taichi</a></span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
-<p><img src="reference/figures/README-rotation-1.png" alt="Four taichi diagrams rotated by 0, 45, 90, and 135 degrees read from a data column." style="display: block; margin: auto;"></p>
-<p>Hand <code>angle</code> to <a href="https://gganimate.com" class="external-link">gganimate</a> and it actually spins.</p>
-<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
+<p><code>eyes</code>, <code>angle</code> and gganimate add channels, up to seven per glyph.</p>
+<div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://gganimate.com" class="external-link">gganimate</a></span><span class="op">)</span></span>
-<span></span>
 <span><span class="va">spin</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/expand.grid.html" class="external-link">expand.grid</a></span><span class="op">(</span>x <span class="op">=</span> <span class="fl">1</span><span class="op">:</span><span class="fl">4</span>, f <span class="op">=</span> <span class="fl">1</span><span class="op">:</span><span class="fl">48</span><span class="op">)</span></span>
 <span><span class="va">spin</span><span class="op">$</span><span class="va">y</span> <span class="op">&lt;-</span> <span class="fl">1</span></span>
-<span><span class="va">spin</span><span class="op">$</span><span class="va">turn</span> <span class="op">&lt;-</span> <span class="op">(</span><span class="va">spin</span><span class="op">$</span><span class="va">f</span> <span class="op">-</span> <span class="fl">1</span><span class="op">)</span> <span class="op">*</span> <span class="fl">7.5</span> <span class="op">+</span> <span class="op">(</span><span class="va">spin</span><span class="op">$</span><span class="va">x</span> <span class="op">-</span> <span class="fl">1</span><span class="op">)</span> <span class="op">*</span> <span class="fl">45</span>   <span class="co"># each one out of phase</span></span>
+<span><span class="va">spin</span><span class="op">$</span><span class="va">turn</span> <span class="op">&lt;-</span> <span class="op">(</span><span class="va">spin</span><span class="op">$</span><span class="va">f</span> <span class="op">-</span> <span class="fl">1</span><span class="op">)</span> <span class="op">*</span> <span class="fl">7.5</span> <span class="op">+</span> <span class="op">(</span><span class="va">spin</span><span class="op">$</span><span class="va">x</span> <span class="op">-</span> <span class="fl">1</span><span class="op">)</span> <span class="op">*</span> <span class="fl">45</span></span>
 <span></span>
 <span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggplot.html" class="external-link">ggplot</a></span><span class="op">(</span><span class="va">spin</span>, <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes</a></span><span class="op">(</span><span class="va">x</span>, <span class="va">y</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu"><a href="reference/geom_taichi.html">geom_taichi</a></span><span class="op">(</span>yin <span class="op">=</span> <span class="fl">1</span>, yang <span class="op">=</span> <span class="fl">2</span>, angle <span class="op">=</span> <span class="va">turn</span>, eyes <span class="op">=</span> <span class="cn">TRUE</span>,</span>
-<span>              yin_colors <span class="op">=</span> <span class="st">"grey15"</span>, yang_colors <span class="op">=</span> <span class="st">"#C20824"</span>,</span>
-<span>              show.legend <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/coord_fixed.html" class="external-link">coord_fixed</a></span><span class="op">(</span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggtheme.html" class="external-link">theme_void</a></span><span class="op">(</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu"><a href="reference/geom_taichi.html">geom_taichi</a></span><span class="op">(</span>yin <span class="op">=</span> <span class="fl">1</span>, yang <span class="op">=</span> <span class="fl">2</span>, angle <span class="op">=</span> <span class="va">turn</span>, eyes <span class="op">=</span> <span class="cn">TRUE</span>, show.legend <span class="op">=</span> <span class="cn">FALSE</span>,</span>
+<span>              yin_colors <span class="op">=</span> <span class="st">"grey15"</span>, yang_colors <span class="op">=</span> <span class="st">"#C20824"</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/coord_fixed.html" class="external-link">coord_fixed</a></span><span class="op">(</span><span class="op">)</span> <span class="op">+</span> <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggtheme.html" class="external-link">theme_void</a></span><span class="op">(</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="https://gganimate.com/reference/transition_states.html" class="external-link">transition_states</a></span><span class="op">(</span><span class="va">f</span>, transition_length <span class="op">=</span> <span class="fl">1</span>, state_length <span class="op">=</span> <span class="fl">0</span><span class="op">)</span></span></code></pre></div>
 <p><img src="reference/figures/README-spin-1.gif" alt="Four taichi glyphs rotating steadily, each a quarter turn out of phase with the last." style="display: block; margin: auto;"></p>
 </div>
 <div class="section level2">
-<h2 id="watch-a-season-go-by">Watch a season go by<a class="anchor" aria-label="anchor" href="#watch-a-season-go-by"></a>
+<h2 id="straight_ruler-which-is-bigger-and-by-how-much">📏 Which is bigger, and by how much<a class="anchor" aria-label="anchor" href="#straight_ruler-which-is-bigger-and-by-how-much"></a>
 </h2>
-<p><code>cafes_tg</code> follows espresso and matcha across twelve weeks. Espresso cools off, matcha warms up.</p>
-<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggplot.html" class="external-link">ggplot</a></span><span class="op">(</span><span class="va">cafes_tg</span>, <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes</a></span><span class="op">(</span><span class="va">neighbourhood</span>, <span class="st">""</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu"><a href="reference/geom_taichi.html">geom_taichi</a></span><span class="op">(</span>yin <span class="op">=</span> <span class="va">matcha</span>, yang <span class="op">=</span> <span class="va">espresso</span>, shared_legend <span class="op">=</span> <span class="cn">TRUE</span>,</span>
-<span>              yin_name <span class="op">=</span> <span class="st">"orders / 100 customers"</span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu"><a href="reference/theme_taichi.html">theme_taichi</a></span><span class="op">(</span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/theme.html" class="external-link">theme</a></span><span class="op">(</span>axis.text.x <span class="op">=</span> <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/element.html" class="external-link">element_text</a></span><span class="op">(</span>angle <span class="op">=</span> <span class="fl">30</span>, hjust <span class="op">=</span> <span class="fl">1</span>, size <span class="op">=</span> <span class="fl">9</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/labs.html" class="external-link">labs</a></span><span class="op">(</span>title <span class="op">=</span> <span class="st">"Week {closest_state}"</span>, x <span class="op">=</span> <span class="cn">NULL</span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu"><a href="https://gganimate.com/reference/transition_states.html" class="external-link">transition_states</a></span><span class="op">(</span><span class="va">week</span>, transition_length <span class="op">=</span> <span class="fl">2</span>, state_length <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span></code></pre></div>
-<p><img src="reference/figures/README-season-1.gif" alt="Eight taichi glyphs, one per neighbourhood, animating week by week as the espresso half lightens and the matcha half darkens." style="display: block; margin: auto;"></p>
-</div>
-<div class="section level2">
-<h2 id="categories-work-too">Categories work too<a class="anchor" aria-label="anchor" href="#categories-work-too"></a>
-</h2>
-<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">disc</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>x <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">2</span>, <span class="fl">1</span>, <span class="fl">2</span><span class="op">)</span>, y <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">2</span>, <span class="fl">2</span>, <span class="fl">1</span>, <span class="fl">1</span><span class="op">)</span>,</span>
-<span>                   method <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/factor.html" class="external-link">factor</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"A"</span>, <span class="st">"B"</span>, <span class="st">"C"</span>, <span class="st">"A"</span><span class="op">)</span><span class="op">)</span>,</span>
-<span>                   outcome <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/factor.html" class="external-link">factor</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"win"</span>, <span class="st">"loss"</span>, <span class="st">"win"</span>, <span class="st">"loss"</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
-<span></span>
-<span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggplot.html" class="external-link">ggplot</a></span><span class="op">(</span><span class="va">disc</span>, <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes</a></span><span class="op">(</span><span class="va">x</span>, <span class="va">y</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu"><a href="reference/geom_taichi.html">geom_taichi</a></span><span class="op">(</span>yin <span class="op">=</span> <span class="va">method</span>, yang <span class="op">=</span> <span class="va">outcome</span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/coord_fixed.html" class="external-link">coord_fixed</a></span><span class="op">(</span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu"><a href="reference/theme_taichi.html">theme_taichi</a></span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
-<p><img src="reference/figures/README-categorical-1.png" alt="A two-by-two grid of taichi diagrams whose fish are filled by discrete categories: methods A to C for yin and win or loss for yang." style="display: block; margin: auto;"></p>
-<p>The legend keys are little taichi as well.</p>
-</div>
-<div class="section level2">
-<h2 id="same-units-one-legend">Same units? One legend.<a class="anchor" aria-label="anchor" href="#same-units-one-legend"></a>
-</h2>
-<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
+<p><code>explicit</code> turns the gap between the sources into eye size. No eye means they agree.</p>
+<div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggplot.html" class="external-link">ggplot</a></span><span class="op">(</span><span class="va">cafes_tg</span>, <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes</a></span><span class="op">(</span><span class="va">week</span>, <span class="va">neighbourhood</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="reference/geom_taichi.html">geom_taichi</a></span><span class="op">(</span>yin <span class="op">=</span> <span class="va">matcha</span>, yang <span class="op">=</span> <span class="va">espresso</span>, shared_legend <span class="op">=</span> <span class="cn">TRUE</span>,</span>
-<span>              yin_name <span class="op">=</span> <span class="st">"orders / 100 customers"</span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu"><a href="reference/remove_padding.html">remove_padding</a></span><span class="op">(</span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu"><a href="reference/theme_taichi.html">theme_taichi</a></span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
-<p><img src="reference/figures/README-shared-1.png" alt="A 12-week by 8-neighbourhood grid of taichi diagrams comparing espresso and matcha orders on one shared grey scale with a single legend." style="display: block; margin: auto;"></p>
-</div>
-<div class="section level2">
-<h2 id="bigger-sure-but-by-how-much">Bigger, sure. But by how much?<a class="anchor" aria-label="anchor" href="#bigger-sure-but-by-how-much"></a>
-</h2>
-<p>Two fish in one spot tell you <em>which</em>. <code>explicit</code> computes the gap and shows you <em>how much</em>. Cells where the two agree get no eye at all.</p>
-<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggplot.html" class="external-link">ggplot</a></span><span class="op">(</span><span class="va">cafes_tg</span>, <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes</a></span><span class="op">(</span><span class="va">week</span>, <span class="va">neighbourhood</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu"><a href="reference/geom_taichi.html">geom_taichi</a></span><span class="op">(</span>yin <span class="op">=</span> <span class="va">matcha</span>, yang <span class="op">=</span> <span class="va">espresso</span>, shared_legend <span class="op">=</span> <span class="cn">TRUE</span>,</span>
-<span>              yin_name <span class="op">=</span> <span class="st">"orders / 100 customers"</span>,</span>
 <span>              explicit <span class="op">=</span> <span class="st">"difference"</span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu"><a href="reference/remove_padding.html">remove_padding</a></span><span class="op">(</span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu"><a href="reference/theme_taichi.html">theme_taichi</a></span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
-<p><img src="reference/figures/README-explicit-eye-1.png" alt="The espresso versus matcha grid where each glyph's eyes grow with the gap between the two sources, and cells where they agree have no eyes." style="display: block; margin: auto;"></p>
-<p>Or as tilt, which the eye reads far more precisely. Upright means they agree.</p>
-<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">tilt</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>x <span class="op">=</span> <span class="fl">1</span><span class="op">:</span><span class="fl">5</span>, y <span class="op">=</span> <span class="fl">1</span>, yin <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">3</span>, <span class="fl">5</span>, <span class="fl">7</span>, <span class="fl">9</span><span class="op">)</span>, yang <span class="op">=</span> <span class="fl">9</span><span class="op">:</span><span class="fl">5</span><span class="op">)</span></span>
-<span></span>
-<span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggplot.html" class="external-link">ggplot</a></span><span class="op">(</span><span class="va">tilt</span>, <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes</a></span><span class="op">(</span><span class="va">x</span>, <span class="va">y</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu"><a href="reference/geom_taichi.html">geom_taichi</a></span><span class="op">(</span>yin <span class="op">=</span> <span class="va">yin</span>, yang <span class="op">=</span> <span class="va">yang</span>, shared_limits <span class="op">=</span> <span class="cn">TRUE</span>,</span>
-<span>              explicit <span class="op">=</span> <span class="st">"difference"</span>, explicit_channel <span class="op">=</span> <span class="st">"angle"</span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/coord_fixed.html" class="external-link">coord_fixed</a></span><span class="op">(</span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu"><a href="reference/theme_taichi.html">theme_taichi</a></span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
-<p><img src="reference/figures/README-explicit-angle-1.png" alt="Five taichi diagrams tilting from left-leaning to right-leaning as the difference between the two sources goes from negative to positive." style="display: block; margin: auto;"></p>
-<p>Animate it and the eyes blink shut exactly where the two sources cross.</p>
-<div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggplot.html" class="external-link">ggplot</a></span><span class="op">(</span><span class="va">cafes_tg</span>, <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes</a></span><span class="op">(</span><span class="va">neighbourhood</span>, <span class="st">""</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu"><a href="reference/geom_taichi.html">geom_taichi</a></span><span class="op">(</span>yin <span class="op">=</span> <span class="va">matcha</span>, yang <span class="op">=</span> <span class="va">espresso</span>, shared_legend <span class="op">=</span> <span class="cn">TRUE</span>,</span>
-<span>              yin_name <span class="op">=</span> <span class="st">"orders / 100 customers"</span>,</span>
-<span>              explicit <span class="op">=</span> <span class="st">"difference"</span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu"><a href="reference/theme_taichi.html">theme_taichi</a></span><span class="op">(</span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/theme.html" class="external-link">theme</a></span><span class="op">(</span>axis.text.x <span class="op">=</span> <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/element.html" class="external-link">element_text</a></span><span class="op">(</span>angle <span class="op">=</span> <span class="fl">30</span>, hjust <span class="op">=</span> <span class="fl">1</span>, size <span class="op">=</span> <span class="fl">9</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/labs.html" class="external-link">labs</a></span><span class="op">(</span>title <span class="op">=</span> <span class="st">"Week {closest_state}"</span>, x <span class="op">=</span> <span class="cn">NULL</span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu"><a href="https://gganimate.com/reference/transition_states.html" class="external-link">transition_states</a></span><span class="op">(</span><span class="va">week</span>, transition_length <span class="op">=</span> <span class="fl">2</span>, state_length <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span></code></pre></div>
-<p><img src="reference/figures/README-crossover-1.gif" alt="Eight taichi glyphs animating across a season; their eyes shrink to nothing as espresso and matcha cross over, then swell again." style="display: block; margin: auto;"></p>
+<span>  <span class="fu"><a href="reference/remove_padding.html">remove_padding</a></span><span class="op">(</span><span class="op">)</span> <span class="op">+</span> <span class="fu"><a href="reference/theme_taichi.html">theme_taichi</a></span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
+<p><img src="reference/figures/README-explicit-eye-1.png" alt="An espresso versus matcha grid on one shared scale, with eyes that grow with the gap between the two sources; cells where they agree have no eyes." style="display: block; margin: auto;"></p>
 </div>
 <div class="section level2">
-<h2 id="is-your-palette-fair">Is your palette fair?<a class="anchor" aria-label="anchor" href="#is-your-palette-fair"></a>
+<h2 id="mag_right-read-it-with-care">🔎 Read it with care<a class="anchor" aria-label="anchor" href="#mag_right-read-it-with-care"></a>
 </h2>
-<p>If the two ramps don’t span the same luminance, equal values don’t <em>look</em> equal and one fish quietly wins. Ask:</p>
-<div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="reference/taichi_check_palette.html">taichi_check_palette</a></span><span class="op">(</span><span class="op">)</span></span>
-<span><span class="co">#&gt;   largest luminance mismatch : 40.6 L* (tolerance 5.0)</span></span>
-<span><span class="co">#&gt;   Verdict: FAIL</span></span></code></pre></div>
-<p>Yes: the defaults fail their own check, and are kept only so old figures don’t move. <code>palette = "balanced"</code> passes.</p>
-<div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggplot.html" class="external-link">ggplot</a></span><span class="op">(</span><span class="va">cafes_tg</span>, <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes</a></span><span class="op">(</span><span class="va">week</span>, <span class="va">neighbourhood</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu"><a href="reference/geom_taichi.html">geom_taichi</a></span><span class="op">(</span>yin <span class="op">=</span> <span class="va">matcha</span>, yang <span class="op">=</span> <span class="va">espresso</span>,</span>
-<span>              palette <span class="op">=</span> <span class="st">"balanced"</span>, shared_limits <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu"><a href="reference/remove_padding.html">remove_padding</a></span><span class="op">(</span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu"><a href="reference/theme_taichi.html">theme_taichi</a></span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
-<p><img src="reference/figures/README-balanced-1.png" alt="The espresso versus matcha grid drawn with a luminance-matched blue and brick-red palette pair, so equal values carry equal visual weight." style="display: block; margin: auto;"></p>
-</div>
-<div class="section level2">
-<h2 id="too-many-cells-bin-it">Too many cells? Bin it.<a class="anchor" aria-label="anchor" href="#too-many-cells-bin-it"></a>
-</h2>
-<div class="sourceCode" id="cb15"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggplot.html" class="external-link">ggplot</a></span><span class="op">(</span><span class="va">cafes_tg</span>, <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes</a></span><span class="op">(</span><span class="va">week</span>, <span class="va">neighbourhood</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu"><a href="reference/geom_taichi.html">geom_taichi</a></span><span class="op">(</span>yin <span class="op">=</span> <span class="va">matcha</span>, yang <span class="op">=</span> <span class="va">espresso</span>,</span>
-<span>              yin_scale  <span class="op">=</span> <span class="fu"><a href="reference/scale_taichi.html">scale_taichi_yin_binned</a></span><span class="op">(</span>n.breaks <span class="op">=</span> <span class="fl">4</span><span class="op">)</span>,</span>
-<span>              yang_scale <span class="op">=</span> <span class="fu"><a href="reference/scale_taichi.html">scale_taichi_yang_binned</a></span><span class="op">(</span>n.breaks <span class="op">=</span> <span class="fl">4</span><span class="op">)</span>,</span>
-<span>              shared_limits <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu"><a href="reference/remove_padding.html">remove_padding</a></span><span class="op">(</span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu"><a href="reference/theme_taichi.html">theme_taichi</a></span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
-<p><img src="reference/figures/README-binned-1.png" alt="The espresso versus matcha grid with both fish filled from four discrete colour steps rather than a continuous ramp." style="display: block; margin: auto;"></p>
-</div>
-<div class="section level2">
-<h2 id="hover-for-the-exact-numbers">Hover for the exact numbers<a class="anchor" aria-label="anchor" href="#hover-for-the-exact-numbers"></a>
-</h2>
-<div class="sourceCode" id="cb16"><pre class="downlit sourceCode r">
+<table class="table">
+<colgroup>
+<col width="50%">
+<col width="50%">
+</colgroup>
+<thead><tr>
+<th align="left">Tool</th>
+<th align="left">What it does</th>
+</tr></thead>
+<tbody>
+<tr>
+<td align="left">
+<code><a href="reference/taichi_describe.html">taichi_describe()</a></code>, <code><a href="reference/taichi_describe.html">taichi_alt()</a></code>
+</td>
+<td align="left">Put the plot into words, for alt text and captions</td>
+</tr>
+<tr>
+<td align="left"><code><a href="reference/taichi_check.html">taichi_check()</a></code></td>
+<td align="left">List what the plot cannot show, each with its fix</td>
+</tr>
+<tr>
+<td align="left"><code><a href="reference/taichi_seriate.html">taichi_seriate()</a></code></td>
+<td align="left">Order the rows so similar ones sit together</td>
+</tr>
+<tr>
+<td align="left"><code><a href="reference/taichi_lineup.html">taichi_lineup()</a></code></td>
+<td align="left">Hide your plot among null plots: is the pattern real?</td>
+</tr>
+<tr>
+<td align="left"><code>na_style = "omit"</code></td>
+<td align="left">A half-glyph means one source is missing</td>
+</tr>
+<tr>
+<td align="left"><code>palette = "balanced"</code></td>
+<td align="left">Equal values, equal ink (<code><a href="reference/taichi_check_palette.html">taichi_check_palette()</a></code> measures it)</td>
+</tr>
+</tbody>
+</table>
+<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">p</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggplot.html" class="external-link">ggplot</a></span><span class="op">(</span><span class="va">cafes_tg</span>, <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes</a></span><span class="op">(</span><span class="va">week</span>, <span class="va">neighbourhood</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu"><a href="reference/geom_taichi.html">geom_taichi</a></span><span class="op">(</span>yin <span class="op">=</span> <span class="va">matcha</span>, yang <span class="op">=</span> <span class="va">espresso</span>,</span>
-<span>              interactive <span class="op">=</span> <span class="cn">TRUE</span>, data_id_by <span class="op">=</span> <span class="st">"source"</span><span class="op">)</span></span>
+<span>  <span class="fu"><a href="reference/geom_taichi.html">geom_taichi</a></span><span class="op">(</span>yin <span class="op">=</span> <span class="va">matcha</span>, yang <span class="op">=</span> <span class="va">espresso</span><span class="op">)</span></span>
 <span></span>
-<span><span class="fu">ggiraph</span><span class="fu">::</span><span class="fu"><a href="https://davidgohel.github.io/ggiraph/reference/girafe.html" class="external-link">girafe</a></span><span class="op">(</span>ggobj <span class="op">=</span> <span class="va">p</span><span class="op">)</span></span></code></pre></div>
-<p>Hover one yin fish and <em>every</em> yin fish lights up. Live version in the <a href="https://pursuitofdatascience.github.io/ggtaichi/articles/gallery.html">gallery</a>.</p>
+<span><span class="fu"><a href="reference/taichi_describe.html">taichi_describe</a></span><span class="op">(</span><span class="va">p</span>, level <span class="op">=</span> <span class="fl">2</span><span class="op">:</span><span class="fl">3</span><span class="op">)</span></span></code></pre></div>
+<div class="sourceCode" id="cb5"><pre class="sourceCode R"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" tabindex="-1"></a><span class="do">## In 51 of 96 cells espresso is higher, and in 45 matcha. Across cells the two</span></span>
+<span id="cb5-2"><a href="#cb5-2" tabindex="-1"></a><span class="do">## are strongly negatively correlated (r = -0.84). On average matcha leads by</span></span>
+<span id="cb5-3"><a href="#cb5-3" tabindex="-1"></a><span class="do">## most in University (by 33.6) and espresso by most in Harborfront (by 24.5).</span></span>
+<span id="cb5-4"><a href="#cb5-4" tabindex="-1"></a><span class="do">## The widest single gap is at neighbourhood University, week 11 (matcha 74.1,</span></span>
+<span id="cb5-5"><a href="#cb5-5" tabindex="-1"></a><span class="do">## espresso 24). Along week, matcha tends to rise (in 8 of 8 neighbourhoods) and</span></span>
+<span id="cb5-6"><a href="#cb5-6" tabindex="-1"></a><span class="do">## espresso to fall (in 8 of 8). In 3 of 8 neighbourhoods matcha overtakes</span></span>
+<span id="cb5-7"><a href="#cb5-7" tabindex="-1"></a><span class="do">## espresso, earliest in Riverside (week 5) and latest in Old Town (week 10).</span></span></code></pre></div>
 </div>
 <div class="section level2">
-<h2 id="more">More<a class="anchor" aria-label="anchor" href="#more"></a>
+<h2 id="books-more">📚 More<a class="anchor" aria-label="anchor" href="#books-more"></a>
 </h2>
-<p><code><a href="articles/ggtaichi.html">vignette("ggtaichi")</a></code> for the full tour, <code><a href="articles/animations.html">vignette("animations")</a></code> for motion, and the <a href="https://pursuitofdatascience.github.io/ggtaichi/articles/gallery.html">gallery</a> for the rest.</p>
+<ul>
+<li>
+<code><a href="articles/ggtaichi.html">vignette("ggtaichi")</a></code>: the full tour, from palettes to hover tooltips.</li>
+<li>
+<code><a href="articles/reading.html">vignette("reading")</a></code>: describe, check, order and test a grid.</li>
+<li>
+<code><a href="articles/animations.html">vignette("animations")</a></code>: motion with gganimate.</li>
+<li>The gallery: <a href="https://pursuitofdatascience.github.io/ggtaichi/articles/gallery.html" class="uri">https://pursuitofdatascience.github.io/ggtaichi/articles/gallery.html</a>
+</li>
+</ul>
 </div>
 <div class="section level2">
-<h2 id="acknowledgement">Acknowledgement<a class="anchor" aria-label="anchor" href="#acknowledgement"></a>
+<h2 id="pray-acknowledgement">🙏 Acknowledgement<a class="anchor" aria-label="anchor" href="#pray-acknowledgement"></a>
 </h2>
-<p><code>ggtaichi</code> is a spinoff of the <a href="https://CRAN.R-project.org/package=ggDoubleHeat" class="external-link"><code>ggDoubleHeat</code></a> package, which introduced the idea of folding two data sources into a single reformed heat map. <code>ggtaichi</code> takes that two-scale design and re-imagines the per-cell glyph as a taichi diagram.</p>
+<p><code>ggtaichi</code> grew out of <a href="https://CRAN.R-project.org/package=ggDoubleHeat" class="external-link"><code>ggDoubleHeat</code></a>, which folded two data sources into one reformed heat map; <code>ggtaichi</code> re-imagines each cell as a taichi diagram.</p>
 </div>
 </div>
   </main><aside class="col-md-3"><div class="links">

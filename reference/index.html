@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">ggtaichi</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.3.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.4.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -16,6 +16,7 @@
 
     <div id="navbar" class="collapse navbar-collapse ms-3">
       <ul class="navbar-nav me-auto"><li class="nav-item"><a class="nav-link" href="../articles/ggtaichi.html">Get started</a></li>
+<li class="nav-item"><a class="nav-link" href="../articles/reading.html">Reading a grid</a></li>
 <li class="nav-item"><a class="nav-link" href="../articles/animations.html">Animations</a></li>
 <li class="nav-item"><a class="nav-link" href="../articles/gallery.html">Gallery</a></li>
 <li class="active nav-item"><a class="nav-link" href="../reference/index.html">Reference</a></li>
@@ -84,6 +85,43 @@
 
         </dt>
         <dd>The difference between the two sources, as a heatmap</dd>
+      </dl></div><div class="section level2">
+      <h2 id="reading-the-grid">Reading the grid<a class="anchor" aria-label="anchor" href="#reading-the-grid"></a></h2>
+
+      <div class="section-desc"><p>A taichi grid is an unfamiliar mark read as a texture, which is where the eye finds patterns in noise. These describe a plot in words, check it for what it cannot show, order its rows so structure is visible, and test whether that structure beats noise.</p></div>
+
+      <dl></dl></div><div class="section level2">
+
+
+
+
+      <dl><dt>
+
+          <code><a href="taichi_describe.html">taichi_describe()</a></code> <code><a href="taichi_describe.html">taichi_alt()</a></code>
+
+        </dt>
+        <dd>Describe a taichi grid in words</dd>
+
+        <dt>
+
+          <code><a href="taichi_check.html">taichi_check()</a></code>
+
+        </dt>
+        <dd>Check a taichi grid for the problems it cannot show you</dd>
+
+        <dt>
+
+          <code><a href="taichi_seriate.html">taichi_seriate()</a></code>
+
+        </dt>
+        <dd>Reorder the rows or columns of a taichi grid so that its structure shows</dd>
+
+        <dt>
+
+          <code><a href="taichi_lineup.html">taichi_lineup()</a></code> <code><a href="taichi_lineup.html">taichi_rorschach()</a></code> <code><a href="taichi_lineup.html">taichi_reveal()</a></code>
+
+        </dt>
+        <dd>Is the pattern real? Line-ups and Rorschach plots for a taichi grid</dd>
       </dl></div><div class="section level2">
       <h2 id="palettes">Palettes<a class="anchor" aria-label="anchor" href="#palettes"></a></h2>
 

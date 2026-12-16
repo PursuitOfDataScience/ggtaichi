@@ -19,7 +19,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">ggtaichi</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.3.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.4.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -29,6 +29,7 @@
     <div id="navbar" class="collapse navbar-collapse ms-3">
       <ul class="navbar-nav me-auto">
 <li class="active nav-item"><a class="nav-link" href="../articles/ggtaichi.html">Get started</a></li>
+<li class="nav-item"><a class="nav-link" href="../articles/reading.html">Reading a grid</a></li>
 <li class="nav-item"><a class="nav-link" href="../articles/animations.html">Animations</a></li>
 <li class="nav-item"><a class="nav-link" href="../articles/gallery.html">Gallery</a></li>
 <li class="nav-item"><a class="nav-link" href="../reference/index.html">Reference</a></li>
@@ -518,12 +519,12 @@ which source dominates and the cell’s rank by the size of the gap:</p>
 <span><span class="co">#&gt; 33  9      University 76.1 28.4       47.7 2.679577  1.422006 4.037432   matcha</span></span>
 <span><span class="co">#&gt; 84 12 Garden District 72.2 24.7       47.5 2.923077  1.547488 4.038890   matcha</span></span>
 <span><span class="co">#&gt; 36 12      University 76.1 32.9       43.2 2.313070  1.209809 3.637092   matcha</span></span>
-<span><span class="co">#&gt;    rank</span></span>
-<span><span class="co">#&gt; 35    1</span></span>
-<span><span class="co">#&gt; 82    2</span></span>
-<span><span class="co">#&gt; 33    3</span></span>
-<span><span class="co">#&gt; 84    4</span></span>
-<span><span class="co">#&gt; 36    5</span></span></code></pre></div>
+<span><span class="co">#&gt;    rank  mean observed</span></span>
+<span><span class="co">#&gt; 35    1 49.05     both</span></span>
+<span><span class="co">#&gt; 82    2 46.55     both</span></span>
+<span><span class="co">#&gt; 33    3 52.25     both</span></span>
+<span><span class="co">#&gt; 84    4 48.45     both</span></span>
+<span><span class="co">#&gt; 36    5 54.50     both</span></span></code></pre></div>
 <p>and <code><a href="../reference/geom_taichi_diff.html">geom_taichi_diff()</a></code> draws it as a diverging heatmap,
 with limits symmetric about “the two sources agree”, so the mid colour
 really is the middle:</p>

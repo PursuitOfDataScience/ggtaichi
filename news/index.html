@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">ggtaichi</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.3.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.4.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -16,6 +16,7 @@
 
     <div id="navbar" class="collapse navbar-collapse ms-3">
       <ul class="navbar-nav me-auto"><li class="nav-item"><a class="nav-link" href="../articles/ggtaichi.html">Get started</a></li>
+<li class="nav-item"><a class="nav-link" href="../articles/reading.html">Reading a grid</a></li>
 <li class="nav-item"><a class="nav-link" href="../articles/animations.html">Animations</a></li>
 <li class="nav-item"><a class="nav-link" href="../articles/gallery.html">Gallery</a></li>
 <li class="nav-item"><a class="nav-link" href="../reference/index.html">Reference</a></li>
@@ -32,6 +33,52 @@
       <small>Source: <a href="https://github.com/PursuitOfDataScience/ggtaichi/blob/main/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="0.4.0" id="ggtaichi-040">ggtaichi 0.4.0<a class="anchor" aria-label="anchor" href="#ggtaichi-040"></a></h2>
+<p>0.3.0 made the relationship between the two sources drawable. 0.4.0 is about reading the result honestly. A taichi grid is an unfamiliar mark, it encodes its sources in fill, the least precise channel there is, and past a few dozen cells it is read as a texture, which is exactly where the eye finds patterns that are not there. The new functions say in words what a plot shows, check it for what it cannot show, order its rows so that real structure is visible, and test whether that structure is stronger than noise. A new vignette, <code><a href="../articles/reading.html">vignette("reading")</a></code>, walks through them in order.</p>
+<p>Nothing about the default appearance of an existing plot changes, and no argument is removed or renamed.</p>
+<div class="section level3">
+<h3 id="say-what-the-plot-shows-0-4-0">Say what the plot shows<a class="anchor" aria-label="anchor" href="#say-what-the-plot-shows-0-4-0"></a></h3>
+<ul><li>
+<strong><code><a href="../reference/taichi_describe.html">taichi_describe()</a></code></strong> writes a description of a finished taichi plot, on the first three of Lundgard and Satyanarayan’s (2022) levels of semantic content: what the chart is (the grid, its panels, which source each fish shows, the ranges, and what the eyes or the tilt encode), the statistics (which source is higher in how many cells, how strongly the two correlate, where the gap is widest on average and in a single cell, what is missing), and the patterns along an ordered axis (whether each source rises or falls, row by row, and where one source overtakes the other). It stops short of conclusions on purpose. Every word is tied to a documented threshold, so the same data always gets the same text.</li>
+<li>
+<strong><code><a href="../reference/taichi_describe.html">taichi_alt()</a></code></strong> returns the first two levels as plain text, for alt text. It is computed from the plot, so it cannot drift from the figure: <code>fig.alt = taichi_alt(p)</code> in R Markdown or Quarto, or, with ggplot2 4.0.0 or later, <code>p + labs(alt = taichi_alt)</code>, which Shiny’s <code>renderPlot()</code> picks up. With <code>width =</code>, <code><a href="../reference/taichi_describe.html">taichi_describe()</a></code> wraps its text for use as a caption.</li>
+</ul></div>
+<div class="section level3">
+<h3 id="check-it-for-what-it-cannot-show-0-4-0">Check it for what it cannot show<a class="anchor" aria-label="anchor" href="#check-it-for-what-it-cannot-show-0-4-0"></a></h3>
+<ul><li>
+<strong><code><a href="../reference/taichi_check.html">taichi_check()</a></code></strong> is a linter that also says how to fix what it finds. It reads the plot and its data and reports, grouped and marked by severity: cells holding more than one row (only the last is visible), empty cells, missing values and whether a source tends to be missing where the other is high or low, whether the two colour ramps are matched in luminance, an unordered factor drawn with a sequential ramp, more categories than colours can keep apart, the size each glyph will be on the page, whether reordering a categorical axis would help, how many comparisons the grid invites, a time axis whose trend is carried by fill rather than position, and a gap that grows with the level of the two sources. Every finding comes with the call that addresses it, written with the plot’s own column names.</li>
+</ul></div>
+<div class="section level3">
+<h3 id="order-it-so-the-structure-shows-0-4-0">Order it so the structure shows<a class="anchor" aria-label="anchor" href="#order-it-so-the-structure-shows-0-4-0"></a></h3>
+<ul><li>
+<strong><code><a href="../reference/taichi_seriate.html">taichi_seriate()</a></code></strong> reorders the levels of a categorical axis so that rows (or columns) that behave alike sit next to each other. The default is average-linkage clustering with optimal leaf ordering (Bar-Joseph, Gifford and Jaakkola 2001), implemented in base R, so there is no new dependency; <code>method = "pca"</code> and <code>"mean"</code> suit gradients and simple sorting. <code>on =</code> chooses the field: both sources, one of them, or the difference, which puts the rows that disagree in the same way side by side. It reports how much the new order reduced the neighbour stress, so a reordering that changes little says so.</li>
+<li>
+<strong>A time axis is never reordered.</strong> A numeric, date or date-time axis, or an ordered factor, is refused when asked for and skipped otherwise, because a week axis in “similarity order” is no longer a time series.</li>
+</ul></div>
+<div class="section level3">
+<h3 id="test-it-against-noise-0-4-0">Test it against noise<a class="anchor" aria-label="anchor" href="#test-it-against-noise-0-4-0"></a></h3>
+<ul><li>
+<strong><code><a href="../reference/taichi_lineup.html">taichi_lineup()</a></code></strong> hides the real grid among null grids, stacked with a <code>.sample</code> column to facet by, and <strong><code><a href="../reference/taichi_lineup.html">taichi_reveal()</a></code></strong> says afterwards which panel was real (Buja et al. 2009; Wickham et al. 2010). <strong><code><a href="../reference/taichi_lineup.html">taichi_rorschach()</a></code></strong> returns null panels only, to calibrate how much structure noise has.</li>
+<li>The default null, <code>null = "pairing"</code>, is specific to a taichi grid: it keeps both fields exactly as they are and shuffles only which row of one source sits with which row of the other, so it tests the relationship between the sources rather than either field. <code>null = "cells"</code> shuffles whole glyphs to test for spatial structure at all.</li>
+<li>
+<code>seriate =</code> reorders every panel on its own, so that a seriated plot is compared with seriated nulls. Reordering finds blocks in noise as readily as in data, and this is the check for it.</li>
+</ul></div>
+<div class="section level3">
+<h3 id="show-what-is-missing-0-4-0">Show what is missing<a class="anchor" aria-label="anchor" href="#show-what-is-missing-0-4-0"></a></h3>
+<ul><li>
+<strong><code>na_style =</code></strong> on <code><a href="../reference/geom_taichi.html">geom_taichi()</a></code>, <code><a href="../reference/geom_yin_fish.html">geom_yin_fish()</a></code> and <code><a href="../reference/geom_yin_fish.html">geom_yang_fish()</a></code> decides how a fish with no value is drawn. A taichi cell has four states (both sources, only one, only the other, neither), and the default, <code>"na_value"</code>, collapses them by painting the missing fish grey, which can pass for a value. <code>"omit"</code> leaves the fish out, so a half-glyph means “only this source has data here” and the grid doubles as a map of the missing data; <code>"hollow"</code> keeps an outline. Only values missing in the data count: one that ggplot2 drops for falling outside a scale’s limits is still painted <code>na.value</code>. Under both new styles the automatic discrete scales leave the “NA” key out of the legend.</li>
+<li>
+<strong><code><a href="../reference/taichi_summary.html">taichi_summary()</a></code></strong> gains <code>observed</code>, the four states as a factor, and <code>mean</code>, the cell’s average level, which plotted against <code>difference</code> is a Bland-Altman plot.</li>
+</ul></div>
+<div class="section level3">
+<h3 id="smaller-changes-0-4-0">Smaller changes<a class="anchor" aria-label="anchor" href="#smaller-changes-0-4-0"></a></h3>
+<ul><li>
+<code><a href="../reference/geom_taichi.html">geom_taichi()</a></code> layers now record what they were asked to draw (the source columns, legend titles, palette and channels), which is how <code><a href="../reference/taichi_describe.html">taichi_describe()</a></code> and <code><a href="../reference/taichi_check.html">taichi_check()</a></code> read a plot even after ggnewscale has renamed its layers. Plots built from <code><a href="../reference/geom_yin_fish.html">geom_yin_fish()</a></code> / <code><a href="../reference/geom_yin_fish.html">geom_yang_fish()</a></code> are read from their mappings instead.</li>
+<li>Every figure in <code><a href="../articles/animations.html">vignette("animations")</a></code> now carries alt text, and the README is shorter, with the new tools in one table.</li>
+<li>Checked against ggplot2 4.0.5 and S7 1.0.1, the current releases, as well as ggplot2 3.5.2 and the declared floor, 3.4.0. Every visual reference is unchanged across them.</li>
+</ul></div>
+</div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.3.0" id="ggtaichi-030">ggtaichi 0.3.0<a class="anchor" aria-label="anchor" href="#ggtaichi-030"></a></h2><p class="text-muted">CRAN release: 2026-09-30</p>
 <p>This release closes the structural gap in the design and brings the package up to date with ggplot2 4.x. A taichi grid is a <em>superposition</em> comparison: it shows two sources in one position, which is what makes spatial patterns directly comparable, and which is also why it can say “which is bigger here?” but not “by how much?”. 0.3.0 answers the second question three ways (as a third channel of the glyph, as a companion heatmap, and as a table) and adds the two things a colour-encoded chart needs to be trustworthy: an interactive route to the exact values, and a way to check that its two colour ramps are a fair pair.</p>

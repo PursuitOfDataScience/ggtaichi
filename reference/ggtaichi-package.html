@@ -17,7 +17,7 @@ ggplot2."><meta property="og:image" content="https://pursuitofdatascience.github
 
     <a class="navbar-brand me-2" href="../index.html">ggtaichi</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.3.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.4.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -26,6 +26,7 @@ ggplot2."><meta property="og:image" content="https://pursuitofdatascience.github
 
     <div id="navbar" class="collapse navbar-collapse ms-3">
       <ul class="navbar-nav me-auto"><li class="nav-item"><a class="nav-link" href="../articles/ggtaichi.html">Get started</a></li>
+<li class="nav-item"><a class="nav-link" href="../articles/reading.html">Reading a grid</a></li>
 <li class="nav-item"><a class="nav-link" href="../articles/animations.html">Animations</a></li>
 <li class="nav-item"><a class="nav-link" href="../articles/gallery.html">Gallery</a></li>
 <li class="active nav-item"><a class="nav-link" href="../reference/index.html">Reference</a></li>
@@ -71,6 +72,12 @@ comparison depends on; the <code>scale_taichi_*()</code> family supplies ready
 fill scales, including the binned ones worth reaching for on a dense grid;
 and <code>geom_taichi(interactive = TRUE)</code> hands the plot to
 <span class="pkg">ggiraph</span> so a reader can hover for the exact values.</p>
+<p>Reading a grid honestly has its own tools: <code><a href="taichi_describe.html">taichi_describe()</a></code> and
+<code><a href="taichi_describe.html">taichi_alt()</a></code> put a plot into words, <code><a href="taichi_check.html">taichi_check()</a></code> lists what
+the plot cannot show and how to fix it, <code><a href="taichi_seriate.html">taichi_seriate()</a></code> orders a
+categorical axis so that its structure is visible, and
+<code><a href="taichi_lineup.html">taichi_lineup()</a></code> tests that structure against null data. See
+<code><a href="../articles/reading.html">vignette("reading")</a></code>.</p>
     </div>
     <div class="section level2">
     <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>

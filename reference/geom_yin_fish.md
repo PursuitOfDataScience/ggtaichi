@@ -26,6 +26,7 @@ geom_yin_fish(
   show.legend = NA,
   inherit.aes = TRUE,
   key_glyph = NULL,
+  na_style = c("na_value", "omit", "hollow"),
   ...
 )
 
@@ -42,6 +43,7 @@ geom_yang_fish(
   show.legend = NA,
   inherit.aes = TRUE,
   key_glyph = NULL,
+  na_style = c("na_value", "omit", "hollow"),
   ...
 )
 ```
@@ -83,6 +85,14 @@ geom_yang_fish(
   [`draw_key_taichi()`](https://pursuitofdatascience.github.io/ggtaichi/reference/draw_key_taichi.md)).
   Passed to
   [`ggplot2::layer()`](https://ggplot2.tidyverse.org/reference/layer.html).
+
+- na_style:
+
+  How to draw a fish whose `fill` value is missing: `"na_value"` (the
+  default) paints it in the scale's `na.value`, `"omit"` leaves it (and
+  its eye) out, and `"hollow"` draws its outline only. See the Missing
+  values section of
+  [`geom_taichi()`](https://pursuitofdatascience.github.io/ggtaichi/reference/geom_taichi.md).
 
 - ...:
 

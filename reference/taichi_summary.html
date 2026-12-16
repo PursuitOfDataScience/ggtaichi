@@ -15,7 +15,7 @@ row, for the reader who needs a table rather than a picture."><meta property="og
 
     <a class="navbar-brand me-2" href="../index.html">ggtaichi</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.3.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.4.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -24,6 +24,7 @@ row, for the reader who needs a table rather than a picture."><meta property="og
 
     <div id="navbar" class="collapse navbar-collapse ms-3">
       <ul class="navbar-nav me-auto"><li class="nav-item"><a class="nav-link" href="../articles/ggtaichi.html">Get started</a></li>
+<li class="nav-item"><a class="nav-link" href="../articles/reading.html">Reading a grid</a></li>
 <li class="nav-item"><a class="nav-link" href="../articles/animations.html">Animations</a></li>
 <li class="nav-item"><a class="nav-link" href="../articles/gallery.html">Gallery</a></li>
 <li class="active nav-item"><a class="nav-link" href="../reference/index.html">Reference</a></li>
@@ -77,7 +78,7 @@ makes the result joinable back onto the plotting data.</p></dd>
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
     <p>A data frame with one row per row of <code>data</code>: the optional <code>x</code> and
 <code>y</code> cell identifiers, <code>yin</code>, <code>yang</code>, <code>difference</code>, <code>ratio</code>, <code>log_ratio</code>,
-<code>z</code>, <code>dominant</code> and <code>rank</code>.</p>
+<code>z</code>, <code>dominant</code>, <code>rank</code>, <code>mean</code> and <code>observed</code>.</p>
     </div>
     <div class="section level2">
     <h2 id="the-statistics">The statistics<a class="anchor" aria-label="anchor" href="#the-statistics"></a></h2>
@@ -112,6 +113,19 @@ columns supplied, or <code>"tie"</code>.</p></dd>
 <dd><p>The cell's rank by size of <code>abs(difference)</code>, 1 being the
 widest gap. Cells with a missing difference get <code>NA</code>.</p></dd>
 
+<dt><code>mean</code></dt>
+<dd><p><code>(yin + yang) / 2</code>, the cell's overall level. Plotted
+against <code>difference</code> it is a Bland-Altman plot, which shows what a
+taichi grid cannot: whether the gap between the sources grows with
+their size.</p></dd>
+
+<dt><code>observed</code></dt>
+<dd><p>Which sources have a value in that cell: <code>"both"</code>,
+<code>"&lt;yin&gt; only"</code>, <code>"&lt;yang&gt; only"</code> or <code>"neither"</code>, named after the
+columns supplied. These are the four states a taichi cell can be in,
+and the four that <code><a href="geom_taichi.html">geom_taichi()</a></code>'s <code>na_style = "omit"</code> draws
+distinguishably.</p></dd>
+
 
 </dl></div>
     <div class="section level2">
@@ -145,6 +159,13 @@ a diverging heatmap.</p></div>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 4 4 Old Town 36.6 45.2       -8.6 0.8097345 -0.3044791 -0.7762886 espresso   72</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 5 5 Old Town 38.3 56.2      -17.9 0.6814947 -0.5532257 -1.6120500 espresso   48</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 6 6 Old Town 41.1 60.0      -18.9 0.6850000 -0.5458241 -1.7148359 espresso   45</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>    mean observed</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1 40.65     both</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 2 46.70     both</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 3 44.65     both</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 4 40.90     both</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 5 47.25     both</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 6 50.55     both</span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># the five widest gaps: places to look, not findings (see the caveat above)</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">summ</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/order.html" class="external-link">order</a></span><span class="op">(</span><span class="va">summ</span><span class="op">$</span><span class="va">rank</span><span class="op">)</span>, <span class="op">]</span>, <span class="fl">5</span><span class="op">)</span></span></span>
@@ -154,12 +175,18 @@ a diverging heatmap.</p></div>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 33  9      University 76.1 28.4       47.7 2.679577  1.422006 4.037432   matcha</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 84 12 Garden District 72.2 24.7       47.5 2.923077  1.547488 4.038890   matcha</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 36 12      University 76.1 32.9       43.2 2.313070  1.209809 3.637092   matcha</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>    rank</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 35    1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 82    2</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 33    3</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 84    4</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 36    5</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>    rank  mean observed</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 35    1 49.05     both</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 82    2 46.55     both</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 33    3 52.25     both</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 84    4 48.45     both</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 36    5 54.50     both</span>
+<span class="r-in"><span></span></span>
+<span class="r-in"><span><span class="co"># how complete is the grid?</span></span></span>
+<span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/table.html" class="external-link">table</a></span><span class="op">(</span><span class="va">summ</span><span class="op">$</span><span class="va">observed</span><span class="op">)</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>          both   matcha only espresso only       neither </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>            96             0             0             0 </span>
 </code></pre></div>
     </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

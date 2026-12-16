@@ -35,7 +35,7 @@ taichi_summary(data, yin, yang, x = NULL, y = NULL)
 
 A data frame with one row per row of `data`: the optional `x` and `y`
 cell identifiers, `yin`, `yang`, `difference`, `ratio`, `log_ratio`,
-`z`, `dominant` and `rank`.
+`z`, `dominant`, `rank`, `mean` and `observed`.
 
 ## The statistics
 
@@ -74,6 +74,20 @@ cell identifiers, `yin`, `yang`, `difference`, `ratio`, `log_ratio`,
   The cell's rank by size of `abs(difference)`, 1 being the widest gap.
   Cells with a missing difference get `NA`.
 
+- `mean`:
+
+  `(yin + yang) / 2`, the cell's overall level. Plotted against
+  `difference` it is a Bland-Altman plot, which shows what a taichi grid
+  cannot: whether the gap between the sources grows with their size.
+
+- `observed`:
+
+  Which sources have a value in that cell: `"both"`, `"<yin> only"`,
+  `"<yang> only"` or `"neither"`, named after the columns supplied.
+  These are the four states a taichi cell can be in, and the four that
+  [`geom_taichi()`](https://pursuitofdatascience.github.io/ggtaichi/reference/geom_taichi.md)'s
+  `na_style = "omit"` draws distinguishably.
+
 ## A caveat on `rank`
 
 A grid of 96 cells is 96 implicit comparisons, and the most extreme cell
@@ -105,6 +119,13 @@ head(summ)
 #> 4 4 Old Town 36.6 45.2       -8.6 0.8097345 -0.3044791 -0.7762886 espresso   72
 #> 5 5 Old Town 38.3 56.2      -17.9 0.6814947 -0.5532257 -1.6120500 espresso   48
 #> 6 6 Old Town 41.1 60.0      -18.9 0.6850000 -0.5458241 -1.7148359 espresso   45
+#>    mean observed
+#> 1 40.65     both
+#> 2 46.70     both
+#> 3 44.65     both
+#> 4 40.90     both
+#> 5 47.25     both
+#> 6 50.55     both
 
 # the five widest gaps: places to look, not findings (see the caveat above)
 head(summ[order(summ$rank), ], 5)
@@ -114,10 +135,16 @@ head(summ[order(summ$rank), ], 5)
 #> 33  9      University 76.1 28.4       47.7 2.679577  1.422006 4.037432   matcha
 #> 84 12 Garden District 72.2 24.7       47.5 2.923077  1.547488 4.038890   matcha
 #> 36 12      University 76.1 32.9       43.2 2.313070  1.209809 3.637092   matcha
-#>    rank
-#> 35    1
-#> 82    2
-#> 33    3
-#> 84    4
-#> 36    5
+#>    rank  mean observed
+#> 35    1 49.05     both
+#> 82    2 46.55     both
+#> 33    3 52.25     both
+#> 84    4 48.45     both
+#> 36    5 54.50     both
+
+# how complete is the grid?
+table(summ$observed)
+#> 
+#>          both   matcha only espresso only       neither 
+#>            96             0             0             0 
 ```

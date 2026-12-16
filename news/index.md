@@ -1,5 +1,138 @@
 # Changelog
 
+## ggtaichi 0.4.0
+
+0.3.0 made the relationship between the two sources drawable. 0.4.0 is
+about reading the result honestly. A taichi grid is an unfamiliar mark,
+it encodes its sources in fill, the least precise channel there is, and
+past a few dozen cells it is read as a texture, which is exactly where
+the eye finds patterns that are not there. The new functions say in
+words what a plot shows, check it for what it cannot show, order its
+rows so that real structure is visible, and test whether that structure
+is stronger than noise. A new vignette,
+[`vignette("reading")`](https://pursuitofdatascience.github.io/ggtaichi/articles/reading.md),
+walks through them in order.
+
+Nothing about the default appearance of an existing plot changes, and no
+argument is removed or renamed.
+
+### Say what the plot shows
+
+- **[`taichi_describe()`](https://pursuitofdatascience.github.io/ggtaichi/reference/taichi_describe.md)**
+  writes a description of a finished taichi plot, on the first three of
+  Lundgard and Satyanarayan’s (2022) levels of semantic content: what
+  the chart is (the grid, its panels, which source each fish shows, the
+  ranges, and what the eyes or the tilt encode), the statistics (which
+  source is higher in how many cells, how strongly the two correlate,
+  where the gap is widest on average and in a single cell, what is
+  missing), and the patterns along an ordered axis (whether each source
+  rises or falls, row by row, and where one source overtakes the other).
+  It stops short of conclusions on purpose. Every word is tied to a
+  documented threshold, so the same data always gets the same text.
+- **[`taichi_alt()`](https://pursuitofdatascience.github.io/ggtaichi/reference/taichi_describe.md)**
+  returns the first two levels as plain text, for alt text. It is
+  computed from the plot, so it cannot drift from the figure:
+  `fig.alt = taichi_alt(p)` in R Markdown or Quarto, or, with ggplot2
+  4.0.0 or later, `p + labs(alt = taichi_alt)`, which Shiny’s
+  `renderPlot()` picks up. With `width =`,
+  [`taichi_describe()`](https://pursuitofdatascience.github.io/ggtaichi/reference/taichi_describe.md)
+  wraps its text for use as a caption.
+
+### Check it for what it cannot show
+
+- **[`taichi_check()`](https://pursuitofdatascience.github.io/ggtaichi/reference/taichi_check.md)**
+  is a linter that also says how to fix what it finds. It reads the plot
+  and its data and reports, grouped and marked by severity: cells
+  holding more than one row (only the last is visible), empty cells,
+  missing values and whether a source tends to be missing where the
+  other is high or low, whether the two colour ramps are matched in
+  luminance, an unordered factor drawn with a sequential ramp, more
+  categories than colours can keep apart, the size each glyph will be on
+  the page, whether reordering a categorical axis would help, how many
+  comparisons the grid invites, a time axis whose trend is carried by
+  fill rather than position, and a gap that grows with the level of the
+  two sources. Every finding comes with the call that addresses it,
+  written with the plot’s own column names.
+
+### Order it so the structure shows
+
+- **[`taichi_seriate()`](https://pursuitofdatascience.github.io/ggtaichi/reference/taichi_seriate.md)**
+  reorders the levels of a categorical axis so that rows (or columns)
+  that behave alike sit next to each other. The default is
+  average-linkage clustering with optimal leaf ordering (Bar-Joseph,
+  Gifford and Jaakkola 2001), implemented in base R, so there is no new
+  dependency; `method = "pca"` and `"mean"` suit gradients and simple
+  sorting. `on =` chooses the field: both sources, one of them, or the
+  difference, which puts the rows that disagree in the same way side by
+  side. It reports how much the new order reduced the neighbour stress,
+  so a reordering that changes little says so.
+- **A time axis is never reordered.** A numeric, date or date-time axis,
+  or an ordered factor, is refused when asked for and skipped otherwise,
+  because a week axis in “similarity order” is no longer a time series.
+
+### Test it against noise
+
+- **[`taichi_lineup()`](https://pursuitofdatascience.github.io/ggtaichi/reference/taichi_lineup.md)**
+  hides the real grid among null grids, stacked with a `.sample` column
+  to facet by, and
+  **[`taichi_reveal()`](https://pursuitofdatascience.github.io/ggtaichi/reference/taichi_lineup.md)**
+  says afterwards which panel was real (Buja et al. 2009; Wickham et
+  al. 2010).
+  **[`taichi_rorschach()`](https://pursuitofdatascience.github.io/ggtaichi/reference/taichi_lineup.md)**
+  returns null panels only, to calibrate how much structure noise has.
+- The default null, `null = "pairing"`, is specific to a taichi grid: it
+  keeps both fields exactly as they are and shuffles only which row of
+  one source sits with which row of the other, so it tests the
+  relationship between the sources rather than either field.
+  `null = "cells"` shuffles whole glyphs to test for spatial structure
+  at all.
+- `seriate =` reorders every panel on its own, so that a seriated plot
+  is compared with seriated nulls. Reordering finds blocks in noise as
+  readily as in data, and this is the check for it.
+
+### Show what is missing
+
+- **`na_style =`** on
+  [`geom_taichi()`](https://pursuitofdatascience.github.io/ggtaichi/reference/geom_taichi.md),
+  [`geom_yin_fish()`](https://pursuitofdatascience.github.io/ggtaichi/reference/geom_yin_fish.md)
+  and
+  [`geom_yang_fish()`](https://pursuitofdatascience.github.io/ggtaichi/reference/geom_yin_fish.md)
+  decides how a fish with no value is drawn. A taichi cell has four
+  states (both sources, only one, only the other, neither), and the
+  default, `"na_value"`, collapses them by painting the missing fish
+  grey, which can pass for a value. `"omit"` leaves the fish out, so a
+  half-glyph means “only this source has data here” and the grid doubles
+  as a map of the missing data; `"hollow"` keeps an outline. Only values
+  missing in the data count: one that ggplot2 drops for falling outside
+  a scale’s limits is still painted `na.value`. Under both new styles
+  the automatic discrete scales leave the “NA” key out of the legend.
+- **[`taichi_summary()`](https://pursuitofdatascience.github.io/ggtaichi/reference/taichi_summary.md)**
+  gains `observed`, the four states as a factor, and `mean`, the cell’s
+  average level, which plotted against `difference` is a Bland-Altman
+  plot.
+
+### Smaller changes
+
+- [`geom_taichi()`](https://pursuitofdatascience.github.io/ggtaichi/reference/geom_taichi.md)
+  layers now record what they were asked to draw (the source columns,
+  legend titles, palette and channels), which is how
+  [`taichi_describe()`](https://pursuitofdatascience.github.io/ggtaichi/reference/taichi_describe.md)
+  and
+  [`taichi_check()`](https://pursuitofdatascience.github.io/ggtaichi/reference/taichi_check.md)
+  read a plot even after ggnewscale has renamed its layers. Plots built
+  from
+  [`geom_yin_fish()`](https://pursuitofdatascience.github.io/ggtaichi/reference/geom_yin_fish.md)
+  /
+  [`geom_yang_fish()`](https://pursuitofdatascience.github.io/ggtaichi/reference/geom_yin_fish.md)
+  are read from their mappings instead.
+- Every figure in
+  [`vignette("animations")`](https://pursuitofdatascience.github.io/ggtaichi/articles/animations.md)
+  now carries alt text, and the README is shorter, with the new tools in
+  one table.
+- Checked against ggplot2 4.0.5 and S7 1.0.1, the current releases, as
+  well as ggplot2 3.5.2 and the declared floor, 3.4.0. Every visual
+  reference is unchanged across them.
+
 ## ggtaichi 0.3.0
 
 CRAN release: 2026-09-30

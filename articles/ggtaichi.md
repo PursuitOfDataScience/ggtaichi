@@ -539,12 +539,12 @@ head(summ[order(summ$rank), ], 5)
 #> 33  9      University 76.1 28.4       47.7 2.679577  1.422006 4.037432   matcha
 #> 84 12 Garden District 72.2 24.7       47.5 2.923077  1.547488 4.038890   matcha
 #> 36 12      University 76.1 32.9       43.2 2.313070  1.209809 3.637092   matcha
-#>    rank
-#> 35    1
-#> 82    2
-#> 33    3
-#> 84    4
-#> 36    5
+#>    rank  mean observed
+#> 35    1 49.05     both
+#> 82    2 46.55     both
+#> 33    3 52.25     both
+#> 84    4 48.45     both
+#> 36    5 54.50     both
 ```
 
 and

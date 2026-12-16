@@ -69,7 +69,9 @@ p <- ggplot(states_small, aes(x = category, y = state)) +
 show_animation(p, nframes = 24)
 ```
 
-![](animations_files/figure-html/unnamed-chunk-1-1.gif)
+![An animated grid of taichi glyphs, COVID categories across and four
+states down, cycling through weeks 1 to 8 as the Twitter and Google
+fills change.](animations_files/figure-html/unnamed-chunk-1-1.gif)
 
 ``` r
 
@@ -96,7 +98,9 @@ p_fixed <- ggplot(states_small, aes(x = category, y = state)) +
 show_animation(p_fixed, nframes = 24, width = 560, height = 420)
 ```
 
-![](animations_files/figure-html/unnamed-chunk-2-1.gif)
+![The same weekly animation drawn with square cells, so every glyph
+fills its cell
+evenly.](animations_files/figure-html/unnamed-chunk-2-1.gif)
 
 ## Spin animation
 
@@ -123,7 +127,9 @@ p_spin <- ggplot(spin, aes(x, y)) +
 show_animation(p_spin, nframes = 36, fps = 12, width = 300, height = 300)
 ```
 
-![](animations_files/figure-html/unnamed-chunk-3-1.gif)
+![A single taichi glyph with eyes turning a full circle, each eye riding
+in its own fish's
+head.](animations_files/figure-html/unnamed-chunk-3-1.gif)
 
 Note the `state_length = 1` with `transition_length = 0`: each frame
 *is* a state, so the rotation advances in crisp steps (at least one of

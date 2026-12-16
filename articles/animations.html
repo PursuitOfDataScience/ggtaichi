@@ -19,7 +19,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">ggtaichi</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.3.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.4.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -29,6 +29,7 @@
     <div id="navbar" class="collapse navbar-collapse ms-3">
       <ul class="navbar-nav me-auto">
 <li class="nav-item"><a class="nav-link" href="../articles/ggtaichi.html">Get started</a></li>
+<li class="nav-item"><a class="nav-link" href="../articles/reading.html">Reading a grid</a></li>
 <li class="active nav-item"><a class="nav-link" href="../articles/animations.html">Animations</a></li>
 <li class="nav-item"><a class="nav-link" href="../articles/gallery.html">Gallery</a></li>
 <li class="nav-item"><a class="nav-link" href="../reference/index.html">Reference</a></li>
@@ -121,7 +122,7 @@ interpolates the values smoothly between consecutive weeks.</p>
 <span>  <span class="fu"><a href="https://gganimate.com/reference/transition_states.html" class="external-link">transition_states</a></span><span class="op">(</span><span class="va">week</span>, transition_length <span class="op">=</span> <span class="fl">1</span>, state_length <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span>
 <span></span>
 <span><span class="fu">show_animation</span><span class="op">(</span><span class="va">p</span>, nframes <span class="op">=</span> <span class="fl">24</span><span class="op">)</span></span></code></pre></div>
-<p><img src="animations_files/figure-html/unnamed-chunk-1-1.gif" class="r-plt" alt="" style="display: block; margin: auto;"></p>
+<p><img src="animations_files/figure-html/unnamed-chunk-1-1.gif" class="r-plt" alt="An animated grid of taichi glyphs, COVID categories across and four states down, cycling through weeks 1 to 8 as the Twitter and Google fills change." style="display: block; margin: auto;"></p>
 <div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># and to save it:  anim_save("taichi.gif", p)</span></span></code></pre></div>
 </div>
@@ -140,7 +141,7 @@ glyphs fill them evenly. Match the animation dimensions to the grid:</p>
 <span>  <span class="fu"><a href="https://gganimate.com/reference/transition_states.html" class="external-link">transition_states</a></span><span class="op">(</span><span class="va">week</span>, transition_length <span class="op">=</span> <span class="fl">1</span>, state_length <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span>
 <span></span>
 <span><span class="fu">show_animation</span><span class="op">(</span><span class="va">p_fixed</span>, nframes <span class="op">=</span> <span class="fl">24</span>, width <span class="op">=</span> <span class="fl">560</span>, height <span class="op">=</span> <span class="fl">420</span><span class="op">)</span></span></code></pre></div>
-<p><img src="animations_files/figure-html/unnamed-chunk-2-1.gif" class="r-plt" alt="" style="display: block; margin: auto;"></p>
+<p><img src="animations_files/figure-html/unnamed-chunk-2-1.gif" class="r-plt" alt="The same weekly animation drawn with square cells, so every glyph fills its cell evenly." style="display: block; margin: auto;"></p>
 </div>
 <div class="section level2">
 <h2 id="spin-animation">Spin animation<a class="anchor" aria-label="anchor" href="#spin-animation"></a>
@@ -164,7 +165,7 @@ own fish’s head:</p>
 <span>  <span class="fu"><a href="https://gganimate.com/reference/transition_states.html" class="external-link">transition_states</a></span><span class="op">(</span><span class="va">frame</span>, transition_length <span class="op">=</span> <span class="fl">0</span>, state_length <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span>
 <span></span>
 <span><span class="fu">show_animation</span><span class="op">(</span><span class="va">p_spin</span>, nframes <span class="op">=</span> <span class="fl">36</span>, fps <span class="op">=</span> <span class="fl">12</span>, width <span class="op">=</span> <span class="fl">300</span>, height <span class="op">=</span> <span class="fl">300</span><span class="op">)</span></span></code></pre></div>
-<p><img src="animations_files/figure-html/unnamed-chunk-3-1.gif" class="r-plt" alt="" style="display: block; margin: auto;"></p>
+<p><img src="animations_files/figure-html/unnamed-chunk-3-1.gif" class="r-plt" alt="A single taichi glyph with eyes turning a full circle, each eye riding in its own fish's head." style="display: block; margin: auto;"></p>
 <p>Note the <code>state_length = 1</code> with
 <code>transition_length = 0</code>: each frame <em>is</em> a state, so
 the rotation advances in crisp steps (at least one of the two lengths

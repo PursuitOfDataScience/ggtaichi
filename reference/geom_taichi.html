@@ -21,7 +21,7 @@ can carry up to six dimensions."><meta property="og:image" content="https://purs
 
     <a class="navbar-brand me-2" href="../index.html">ggtaichi</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.3.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.4.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -30,6 +30,7 @@ can carry up to six dimensions."><meta property="og:image" content="https://purs
 
     <div id="navbar" class="collapse navbar-collapse ms-3">
       <ul class="navbar-nav me-auto"><li class="nav-item"><a class="nav-link" href="../articles/ggtaichi.html">Get started</a></li>
+<li class="nav-item"><a class="nav-link" href="../articles/reading.html">Reading a grid</a></li>
 <li class="nav-item"><a class="nav-link" href="../articles/animations.html">Animations</a></li>
 <li class="nav-item"><a class="nav-link" href="../articles/gallery.html">Gallery</a></li>
 <li class="active nav-item"><a class="nav-link" href="../reference/index.html">Reference</a></li>
@@ -96,6 +97,7 @@ can carry up to six dimensions.</p>
 <span>  linetype <span class="op">=</span> <span class="fl">1</span>,</span>
 <span>  show.legend <span class="op">=</span> <span class="cn">NA</span>,</span>
 <span>  key_glyph <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  na_style <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"na_value"</span>, <span class="st">"omit"</span>, <span class="st">"hollow"</span><span class="op">)</span>,</span>
 <span>  <span class="va">...</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
@@ -321,6 +323,14 @@ for the plain ggplot2 rectangles of earlier versions. Keys only appear
 for discrete fills; a continuous fill gets a colourbar.</p></dd>
 
 
+<dt id="arg-na-style">na_style<a class="anchor" aria-label="anchor" href="#arg-na-style"></a></dt>
+<dd><p>How to draw a fish whose value is missing:
+<code>"na_value"</code> (the default) paints it in the scale's
+<code>na.value</code>, <code>"omit"</code> leaves it out so a half-glyph means "one
+source missing", and <code>"hollow"</code> draws its outline only. See the
+Missing values section.</p></dd>
+
+
 <dt id="arg--">...<a class="anchor" aria-label="anchor" href="#arg--"></a></dt>
 <dd><p>Additional arguments passed to <em>both</em> auto-built fill
 scales (e.g., shared <code>limits</code> or <code>na.value</code>). Because they go
@@ -423,10 +433,34 @@ via <code><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="exte
     <h2 id="missing-values">Missing values<a class="anchor" aria-label="anchor" href="#missing-values"></a></h2>
 
 
-<p>A fish whose fill value is <code>NA</code> is painted in the scale's
-<code>na.value</code> colour (pass e.g. <code>na.value = "transparent"</code> through
-<code>...</code> to change it), while <code>na.rm = TRUE</code> silently drops rows
-with missing positions.</p>
+<p>A taichi cell has four states, not two: both sources present, only yin,
+only yang, or neither. <code>na_style</code> decides how a fish whose value is
+<code>NA</code> is drawn, and so how many of those states the grid shows:</p><dl><dt><code>"na_value"</code></dt>
+<dd><p>The default, and the behaviour of every earlier
+release: the fish is painted in its scale's <code>na.value</code> colour
+(grey unless you pass, say, <code>na.value = "transparent"</code> through
+<code>...</code>).</p></dd>
+
+<dt><code>"omit"</code></dt>
+<dd><p>The fish is not drawn at all, nor is its eye. A
+half-glyph then means "only this source has data here", and all four
+states are distinguishable at a glance, so the grid doubles as a map
+of where each source is missing. If one source tends to be missing
+exactly where the other is high or low, it shows.</p></dd>
+
+<dt><code>"hollow"</code></dt>
+<dd><p>The fish keeps its outline and loses its fill, so
+every glyph keeps its shape and a missing value reads as unmistakably
+"no data" rather than as a pale one.</p></dd>
+
+
+</dl><p>Only a value missing in the data counts: one that ggplot2 itself drops for
+falling outside a scale's <code>limits</code> is still painted
+<code>na.value</code>. Under <code>"omit"</code> and <code>"hollow"</code> the automatic
+discrete scales also leave the "NA" key out of the legend.
+<code><a href="taichi_summary.html">taichi_summary()</a></code> reports the four states per cell in its
+<code>observed</code> column. <code>na.rm = TRUE</code> silently drops rows with
+missing positions.</p>
     </div>
     <div class="section level2">
     <h2 id="time-on-an-axis">Time on an axis<a class="anchor" aria-label="anchor" href="#time-on-an-axis"></a></h2>
@@ -601,6 +635,16 @@ translate custom grobs, which is exactly what this package draws.</p>
 <span class="r-in"><span>              explicit <span class="op">=</span> <span class="st">"difference"</span>,</span></span>
 <span class="r-in"><span>              explicit_channel <span class="op">=</span> <span class="st">"angle"</span><span class="op">)</span></span></span>
 <span class="r-plt img"><img src="geom_taichi-5.png" alt="" width="700" height="433"></span>
+<span class="r-in"><span></span></span>
+<span class="r-in"><span><span class="co"># a missing value leaves its fish out, so a half-glyph means "one source"</span></span></span>
+<span class="r-in"><span></span></span>
+<span class="r-in"><span><span class="va">data</span><span class="op">$</span><span class="va">yang_gaps</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/replace.html" class="external-link">replace</a></span><span class="op">(</span><span class="va">data</span><span class="op">$</span><span class="va">yang_values</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">2</span>, <span class="fl">6</span><span class="op">)</span>, <span class="cn">NA</span><span class="op">)</span></span></span>
+<span class="r-in"><span></span></span>
+<span class="r-in"><span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggplot.html" class="external-link">ggplot</a></span><span class="op">(</span><span class="va">data</span>, <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes</a></span><span class="op">(</span><span class="va">x</span>, <span class="va">y</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span></span>
+<span class="r-in"><span>  <span class="fu">geom_taichi</span><span class="op">(</span>yin <span class="op">=</span> <span class="va">yin_values</span>,</span></span>
+<span class="r-in"><span>              yang <span class="op">=</span> <span class="va">yang_gaps</span>,</span></span>
+<span class="r-in"><span>              na_style <span class="op">=</span> <span class="st">"omit"</span><span class="op">)</span></span></span>
+<span class="r-plt img"><img src="geom_taichi-6.png" alt="" width="700" height="433"></span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># tooltips carry the exact values; needs ggiraph to view</span></span></span>
 <span class="r-in"><span></span></span>
